@@ -1,0 +1,50 @@
+/* 장바구니 (메인 · 상세 공용) */
+.nav-cart { border: 0; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; transition: transform .2s ease; }
+.nav-cart:hover { transform: translateY(-2px); }
+.cart-count {
+  min-width: 1.4rem; height: 1.4rem; padding: 0 0.35rem; border-radius: 999px;
+  background: var(--green-mid, #c9d6ab); color: var(--ink, #262622);
+  font-size: 0.75rem; font-weight: 800; line-height: 1.4rem; text-align: center;
+}
+.cart-overlay { position: fixed; inset: 0; z-index: 58; background: rgba(38,38,34,0); pointer-events: none; transition: background .3s ease; }
+.cart-overlay.is-open { background: rgba(38,38,34,0.18); pointer-events: auto; }
+.cart-panel {
+  position: fixed; z-index: 60;
+  top: calc(var(--header-h, 6rem) + 0.8rem); right: 1.2rem;
+  width: 24rem; max-width: calc(100vw - 2rem); max-height: calc(100vh - var(--header-h, 6rem) - 2rem);
+  display: flex; flex-direction: column;
+  background: #fff; color: var(--ink, #262622);
+  border-radius: 1.6rem;
+  box-shadow: 0 1.4rem 3.4rem rgba(38,38,34,0.22);
+  transform: translateX(calc(100% + 2rem)); opacity: 0; visibility: hidden;
+  transition: transform .45s cubic-bezier(.2,.9,.25,1), opacity .3s ease, visibility 0s linear .45s;
+  font-family: var(--font, "SoyoMaple", sans-serif);
+}
+.cart-panel.is-open { transform: none; opacity: 1; visibility: visible; transition: transform .45s cubic-bezier(.2,.9,.25,1), opacity .3s ease; }
+.cart-head { display: flex; align-items: center; justify-content: space-between; padding: 1.3rem 1.5rem 0.8rem; }
+.cart-head h2 { font-size: 1.2rem; font-weight: 700; margin: 0; }
+.cart-close { width: 2.2rem; height: 2.2rem; border: 0; border-radius: 50%; background: var(--paper, #faf8f1); font-size: 0.95rem; cursor: pointer; }
+.cart-list { list-style: none; margin: 0; padding: 0 1.2rem; overflow-y: auto; flex: 1; min-height: 6rem; }
+.cart-empty { text-align: center; color: var(--muted, #7d7d72); font-size: 0.9rem; padding: 2.2rem 0; }
+.cart-item { display: grid; grid-template-columns: 4rem 1fr auto; gap: 0.8rem; align-items: center; padding: 0.8rem 0.3rem; border-bottom: 0.08rem solid rgba(38,38,34,0.08); }
+.cart-item:last-child { border-bottom: 0; }
+.cart-thumb { width: 4rem; height: 4rem; border-radius: 1rem; background: var(--paper, #faf8f1); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.cart-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.cart-thumb span { font-size: 0.6rem; color: var(--muted, #7d7d72); text-align: center; line-height: 1.2; }
+.cart-info { min-width: 0; }
+.cart-name { font-size: 0.85rem; font-weight: 700; line-height: 1.35; margin: 0 0 0.25rem; word-break: keep-all; }
+.cart-price { font-size: 0.82rem; color: var(--body, #55554d); margin: 0; }
+.cart-qty { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.35rem; }
+.cart-qty button { width: 1.5rem; height: 1.5rem; border: 0; border-radius: 50%; background: var(--green, #e1e8cf); font-size: 0.9rem; font-weight: 700; line-height: 1; cursor: pointer; padding: 0; }
+.cart-qty b { min-width: 1.2rem; text-align: center; font-size: 0.82rem; }
+.cart-remove { border: 0; background: none; color: var(--muted, #7d7d72); font-size: 0.75rem; cursor: pointer; text-decoration: underline; font-family: inherit; }
+.cart-foot { padding: 1rem 1.5rem 1.4rem; border-top: 0.08rem solid rgba(38,38,34,0.08); display: grid; gap: 0.9rem; }
+.cart-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.9rem; }
+.cart-total strong { font-size: 1.25rem; }
+.cart-note { font-size: 0.78rem; color: var(--body, #55554d); text-align: center; min-height: 1.1rem; margin: 0; }
+.cart-buy { width: 100%; justify-content: space-between; }
+.cart-buy .pill-label { flex: 1; text-align: center; }
+.cart-buy[disabled] { opacity: .45; pointer-events: none; }
+
+.nav-cart { padding: 0.6rem 1.1rem; gap: 0.55rem; }
+.cart-ico { width: 1.35rem; height: 1.35rem; flex: none; }

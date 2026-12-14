@@ -128,6 +128,18 @@
   }
 
   // ---------- 벌 렌더 ----------
+  let drawnTris = [];
+  function hitBee(px, py) {
+    for (let i = drawnTris.length - 1; i >= 0; i--) {
+      const p = drawnTris[i].pts;
+      const d = (p[1][1] - p[2][1]) * (p[0][0] - p[2][0]) + (p[2][0] - p[1][0]) * (p[0][1] - p[2][1]);
+      if (Math.abs(d) < 1e-9) continue;
+      const a = ((p[1][1] - p[2][1]) * (px - p[2][0]) + (p[2][0] - p[1][0]) * (py - p[2][1])) / d;
+      const b = ((p[2][1] - p[0][1]) * (px - p[2][0]) + (p[0][0] - p[2][0]) * (py - p[2][1])) / d;
+      if (a >= 0 && b >= 0 && 1 - a - b >= 0) return true;
+    }
+    return false;
+  }
   function drawBee(ctx, glowCol, glowAmt, tintAmt) {
     const yaw = FRONT + yawOff;
     const cy_ = Math.cos(yaw), sy_ = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
@@ -156,6 +168,7 @@
       const pts = q.map((v) => { const k = D / (D - v[2]); return [cx + v[0] * k * S, cy - v[1] * k * S]; });
       return { t, pts, z: (q[0][2] + q[1][2] + q[2][2]) / 3, n2 };
     }).sort((a, b) => a.z - b.z);
+    drawnTris = list;
     ctx.lineJoin = "round"; ctx.lineWidth = 0.6;
     list.forEach((o) => {
       const t = o.t;
@@ -264,6 +277,7 @@
   const local = (e) => { const r = card.getBoundingClientRect(); return [(e.clientX - r.left) * (W / r.width), (e.clientY - r.top) * (H / r.height)]; };
   card.addEventListener("pointerdown", (e) => {
     const [x, y] = local(e);
+    if (hitBee(x, y) && typeof playTokTok === "function") playTokTok();   // 제품·옵션의 3D 오브제와 같은 소리
     spawnSmoke(x, y);
     level = Math.min(100, level + 9);
     lastClick = performance.now();

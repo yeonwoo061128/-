@@ -174,6 +174,20 @@
               <span class="design-price">129,000원</span>
             </button>
           </div>
+
+          <!-- 오브제 미리보기 독 (임시 아이콘 6개: 2개씩 벌 · 흰개미 · 나방) -->
+          <div class="dock-preview" id="dockPreview" aria-hidden="true">
+            <img id="dockPreviewImg" src="assets/obj-bee-normal.png" alt="" />
+            <span class="dock-preview__cap" id="dockPreviewCap">허니비 · 벌</span>
+          </div>
+          <nav class="dock" id="dock" aria-label="오브제 미리보기">
+            <button type="button" class="dock-item" data-i="0" aria-label="벌 미리보기">✿</button>
+            <button type="button" class="dock-item" data-i="1" aria-label="벌 미리보기">☁</button>
+            <button type="button" class="dock-item" data-i="2" aria-label="흰개미 미리보기">♡</button>
+            <button type="button" class="dock-item" data-i="3" aria-label="흰개미 미리보기">✦</button>
+            <button type="button" class="dock-item" data-i="4" aria-label="나방 미리보기">☾</button>
+            <button type="button" class="dock-item" data-i="5" aria-label="나방 미리보기">❀</button>
+          </nav>
         </div>
       </section>
 
@@ -434,5 +448,6 @@
   <script src="../cart.js"></script>
   <script src="script.js"></script>
   <script src="viewer.js"></script>
+  <script src="dock.js"></script>
 </body>
 </html>

@@ -215,7 +215,9 @@ em { font-style: normal; }
 .demo-card {
   position: relative;
   width: 100%;
-  aspect-ratio: 1024 / 720;
+  aspect-ratio: 1.72 / 1;
+  max-height: calc(100vh - var(--header-h) - 7rem);
+  min-height: 31rem;
   border-radius: var(--radius);
   box-shadow: 0 1.2rem 3rem rgba(38,38,34,0.12);
   background: #dbe5e6;
@@ -667,4 +669,4 @@ em { font-style: normal; }
 
 /* 제품 옵션 + 제품 소개 합침 */
 
-.demo-section { background: var(--paper); padding: 5rem 0 6rem; }
+.demo-section { background: var(--paper); padding: 2.5rem 0 3rem; }

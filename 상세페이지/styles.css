@@ -699,3 +699,34 @@ em { font-style: normal; }
   filter: drop-shadow(0 0 1.1rem rgba(var(--glow-a), 0.65)) drop-shadow(0 0 3.4rem rgba(var(--glow-a), 0.55));
   transition: filter .6s ease;
 }
+
+
+/* ---------- 오브제 고르기: 하단 독 + 중앙 미리보기 ---------- */
+#designs .container { position: relative; }
+.dock-preview {
+  position: absolute; left: 50%; top: 46%;
+  width: min(24rem, 70%); aspect-ratio: 300 / 250;
+  transform: translate(-50%, -50%) scale(.88);
+  opacity: 0; visibility: hidden; pointer-events: none; z-index: 6;
+  border-radius: 1.6rem;
+  box-shadow: 0 1.4rem 4rem rgba(38,38,34,0.22);
+  display: grid; place-items: center; overflow: hidden;
+  transition: opacity .28s ease, transform .35s cubic-bezier(.2, 1.4, .4, 1), visibility .28s;
+}
+.dock-preview.show { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
+.dock-preview img { width: 78%; height: 78%; object-fit: contain; filter: drop-shadow(0 0.8rem 0.8rem rgba(38,38,34,0.18)); margin-bottom: 1.2rem; }
+.dock-preview__cap { position: absolute; bottom: 1.1rem; font-size: 0.8rem; letter-spacing: .14em; color: var(--body); font-weight: 700; }
+.dock {
+  display: flex; align-items: flex-end; justify-content: center; gap: 0.75rem;
+  height: 8.5rem; margin-top: 1.5rem; padding: 1.2rem; position: relative; z-index: 5;
+}
+.dock-item {
+  width: 3.4rem; height: 3.4rem; flex: 0 0 3.4rem; padding: 0;
+  border: 1px solid rgba(255,255,255,0.7); border-radius: 1.05rem;
+  display: grid; place-items: center; font: inherit; font-size: 1.7rem; color: var(--ink);
+  background: linear-gradient(145deg, rgba(255,255,255,0.95), #e1e8cf);
+  box-shadow: 0 0.45rem 1.1rem rgba(38,38,34,0.14), inset 0 1px 0 #fff;
+  transform-origin: center bottom; will-change: transform; cursor: pointer;
+  transition: box-shadow .2s; user-select: none;
+}
+.dock-item:hover, .dock-item:focus-visible { box-shadow: 0 0.8rem 1.6rem rgba(38,38,34,0.24), inset 0 1px 0 #fff; outline: none; }

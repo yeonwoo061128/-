@@ -295,7 +295,7 @@ function spawnSparks(container, cx, cy) {
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const COL = { wing: "#fbfaf6", objet: "#efeee9", module: "#9fb7bd", plate: "#6f858b" };
   const SPECIAL = { Eye: "#55554d", Eye_Inner: "#8d8d84", Body_Speaker: "#3d3d38", Body_Peg_L: "#3d3d38", Body_Peg_R: "#3d3d38", Body_Hanger: "#3d3d38" };
-  const GAP = 1.45;   // 세 부품 묶음의 중심 사이 간격(동일)
+  const GAP = 1.2;   // 세 부품 묶음의 중심 사이 간격(동일)
   const OFF = { wing: 0, objet: 0, module: 0, plate: 0 };
   const REL = { wing: 0.15, objet: 0, module: 0, plate: 0 };
   function layerOf(n) {
@@ -339,7 +339,7 @@ function spawnSparks(container, cx, cy) {
   const RADIUS = Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) / 2;
 
   // --- 상태 ---
-  const HOME = { yaw: -40 * Math.PI / 180, pitch: -36 * Math.PI / 180 };
+  const HOME = { yaw: -24 * Math.PI / 180, pitch: -32 * Math.PI / 180 };
   let yaw = HOME.yaw, pitch = HOME.pitch;
   let hoverG = 0, activeG = 0, hoverFromItem = 0;
   let W = 0, H = 0, dpr = 1, dirty = true, drawn = [], badges = [];

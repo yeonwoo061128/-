@@ -68,13 +68,15 @@
 
   const wrap = $("pickWrap");
   const selectedKey = () => (typeof currentDesign !== "undefined" ? currentDesign : "bee");
-  let shownKey = null;
+  let shownKey = null, swapTimer = 0;
   function setStage(key, hot) {
     if (key !== shownKey) {
       stage.classList.add("is-swap"); wrap.classList.add("is-swap");
       layout(key);
       // 오브제가 도는 동안 텍스트는 페이드 아웃, 멈추면 새 텍스트로 페이드 인
-      onSettle = () => { render(shownKey); stage.classList.remove("is-swap"); wrap.classList.remove("is-swap"); onSettle = null; };
+      // 오브제는 텍스트 뒤로 지나가므로 텍스트는 짧게 페이드되며 바로 교체
+      clearTimeout(swapTimer);
+      swapTimer = setTimeout(() => { render(shownKey); stage.classList.remove("is-swap"); wrap.classList.remove("is-swap"); }, 160);
       shownKey = key;
     }
     stage.classList.toggle("is-hot", hot);

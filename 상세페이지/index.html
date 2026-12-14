@@ -151,34 +151,20 @@
           <div class="section-header">
             <span class="eyebrow">DESIGN OPTIONS</span>
             <h2 class="section-title">우리 아이가 좋아하는 <em>오브제 고르기</em></h2>
-            <p class="section-desc">벌, 흰개미, 나방 중 아이가 가장 좋아하는 친구를 골라 보세요. 카드를 누르면 위쪽 구매 영역에 바로 반영됩니다.</p>
+            <p class="section-desc">벌, 흰개미, 나방 중 아이가 가장 좋아하는 친구를 골라 보세요. 아래 아이콘에 마우스를 올리면 크게 보이고, 누르면 위쪽 구매 영역에 바로 반영됩니다.</p>
           </div>
 
-          <div class="design-grid">
-            <button type="button" class="design-card" data-design="bee">
-              <span class="design-img"><img src="../assets/전체디자인 흰색 - 벌.png" alt="허니비 (벌) 오브제" /></span>
-              <span class="design-name">허니비 · 벌</span>
-              <span class="design-note">온도·습도·공기흐름에 민감한 벌처럼 가장 먼저 알아채요.</span>
-              <span class="design-price">129,000원</span>
-            </button>
-            <button type="button" class="design-card" data-design="termite">
-              <span class="design-img"><img src="../assets/전체디자인 흰색 - 흰개미.png" alt="터마이트 (흰개미) 오브제" /></span>
-              <span class="design-name">터마이트 · 흰개미</span>
-              <span class="design-note">작은 변화도 놓치지 않는 흰개미의 섬세한 감각을 담았어요.</span>
-              <span class="design-price">129,000원</span>
-            </button>
-            <button type="button" class="design-card" data-design="moth">
-              <span class="design-img"><img src="../assets/전체디자인 흰색 - 나비.png" alt="모스 (나방) 오브제" /></span>
-              <span class="design-name">모스 · 나방</span>
-              <span class="design-note">빛을 따라 모이는 나방처럼 은은한 무드등으로 어울려요.</span>
-              <span class="design-price">129,000원</span>
-            </button>
-          </div>
-
-          <!-- 오브제 미리보기 독 (임시 아이콘 6개: 2개씩 벌 · 흰개미 · 나방) -->
-          <div class="dock-preview" id="dockPreview" aria-hidden="true">
-            <img id="dockPreviewImg" src="assets/obj-bee-normal.png" alt="" />
-            <span class="dock-preview__cap" id="dockPreviewCap">허니비 · 벌</span>
+          <!-- 오브제 선택 스테이지: 아이콘에 호버하면 크게, 평소엔 살짝 어둡고 작게 -->
+          <div class="pick-stage" id="pickStage" role="button" tabindex="0" aria-label="현재 오브제 선택하기">
+            <div class="pick-img" id="pickImg"><img id="pickImgEl" src="assets/obj-bee-normal.png" alt="허니비 (벌) 오브제" /></div>
+            <div class="pick-info">
+              <span class="pick-eyebrow" id="pickEyebrow">DESIGN 01</span>
+              <h3 class="pick-name"><span id="pickName">허니비</span><small id="pickSub">벌</small></h3>
+              <p class="pick-price"><b id="pickPrice">129,000원</b><s id="pickOrigin">149,000원</s></p>
+              <p class="pick-note" id="pickNote"></p>
+              <ul class="pick-tags" id="pickTags"></ul>
+              <span class="pick-hint">아이콘을 눌러 이 오브제로 선택해요</span>
+            </div>
           </div>
           <nav class="dock" id="dock" aria-label="오브제 미리보기">
             <button type="button" class="dock-item" data-i="0" aria-label="벌 미리보기">✿</button>

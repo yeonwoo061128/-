@@ -570,7 +570,7 @@ em { font-style: normal; }
 
 /* 03 ARCHITECTURE: 투명 배경 3D 분해도 (허니비 OBJ) */
 .structure-visual { padding: 0.6rem; }
-#archCanvas { display: block; width: 100%; aspect-ratio: 1 / 1; cursor: grab; touch-action: pan-y; }
+#archCanvas { display: block; width: 100%; aspect-ratio: 1 / 1.12; cursor: grab; touch-action: pan-y; }
 .point-item { cursor: pointer; transition: transform .25s ease, box-shadow .25s ease, background .25s ease; outline: none; }
 .point-item.is-hover { transform: translateX(0.3rem); box-shadow: 0 0 0 0.15rem var(--ink); }
 .point-item.is-active { background: var(--green); box-shadow: 0 0 0 0.15rem var(--ink); }
@@ -713,7 +713,7 @@ em { font-style: normal; }
 .pick-stage.is-hot { transform: scale(1); filter: none; }
 .pick-img { display: grid; place-items: center; position: relative; }
 .pick-img::after { content: ""; position: absolute; right: 0; top: 14%; bottom: 14%; width: 1px; background: rgba(38,38,34,0.16); }
-.pick-info { padding: 2.2rem 1rem 2rem 3rem; display: flex; flex-direction: column; justify-content: center; gap: 0.7rem; transition: opacity .45s ease; }
+.pick-info { padding: 2.2rem 1rem 2rem 3rem; display: flex; flex-direction: column; justify-content: center; gap: 0.7rem; transition: opacity .25s ease; }
 .pick-stage.is-swap .pick-info { opacity: 0; }
 .pick-eyebrow { font-size: 0.75rem; letter-spacing: 0.18em; color: var(--muted); font-weight: 700; }
 .pick-name { margin: 0; font-size: 3.2rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }

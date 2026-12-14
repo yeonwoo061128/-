@@ -295,7 +295,9 @@ function spawnSparks(container, cx, cy) {
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const COL = { wing: "#fbfaf6", objet: "#efeee9", module: "#9fb7bd", plate: "#6f858b" };
   const SPECIAL = { Eye: "#55554d", Eye_Inner: "#8d8d84", Body_Speaker: "#3d3d38", Body_Peg_L: "#3d3d38", Body_Peg_R: "#3d3d38", Body_Hanger: "#3d3d38" };
-  const OFF = { wing: 1.15, objet: 1.0, module: 0.05, plate: -1.0 };
+  const GAP = 1.45;   // 세 부품 묶음의 중심 사이 간격(동일)
+  const OFF = { wing: 0, objet: 0, module: 0, plate: 0 };
+  const REL = { wing: 0.15, objet: 0, module: 0, plate: 0 };
   function layerOf(n) {
     if (n === "Wing_Front") return "wing";
     if (n === "Body_Module" || n === "Body_Speaker") return "module";
@@ -303,6 +305,19 @@ function spawnSparks(container, cx, cy) {
     return "objet";
   }
   const GROUP = { wing: 1, objet: 1, module: 2, plate: 3 };
+
+  // 묶음(1: 날개+오브제, 2: 모듈, 3: 뒷판)의 z 중심을 구해 간격이 정확히 같아지도록 오프셋 계산
+  (function () {
+    const acc = { 1: [0, 0], 2: [0, 0], 3: [0, 0] };
+    Object.keys(parts).forEach((name) => {
+      const g = GROUP[layerOf(name)];
+      parts[name].forEach((f) => f.forEach((i) => { acc[g][0] += V[i][2]; acc[g][1]++; }));
+    });
+    const cz = (g) => acc[g][0] / acc[g][1];
+    const target = { 1: GAP, 2: 0, 3: -GAP };
+    const shift = {}; [1, 2, 3].forEach((g) => { shift[g] = target[g] - cz(g); });
+    Object.keys(OFF).forEach((L) => { OFF[L] = shift[GROUP[L]] + REL[L]; });
+  })();
 
   // --- 삼각형 만들기 (분해 오프셋 적용) ---
   const tris = [];
@@ -324,7 +339,7 @@ function spawnSparks(container, cx, cy) {
   const RADIUS = Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) / 2;
 
   // --- 상태 ---
-  const HOME = { yaw: -44 * Math.PI / 180, pitch: -11 * Math.PI / 180 };
+  const HOME = { yaw: -40 * Math.PI / 180, pitch: -36 * Math.PI / 180 };
   let yaw = HOME.yaw, pitch = HOME.pitch;
   let hoverG = 0, activeG = 0, hoverFromItem = 0;
   let W = 0, H = 0, dpr = 1, dirty = true, drawn = [], badges = [];
@@ -343,14 +358,32 @@ function spawnSparks(container, cx, cy) {
 
   const focusG = () => hoverG || hoverFromItem || activeG;
 
+  // 처음 각도 기준으로 분해도 전체가 캔버스에 꽉 차되 잘리지 않도록 크기·위치를 한 번 계산(드래그해도 고정)
+  let fit = null;
+  function computeFit() {
+    const D = 7, c1 = Math.cos(HOME.yaw), s1 = Math.sin(HOME.yaw), cp = Math.cos(HOME.pitch), sp = Math.sin(HOME.pitch);
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    tris.forEach((t) => t.P.forEach((p) => {
+      const x = p[0] - C[0], y = p[1] - C[1], z = p[2] - C[2];
+      const xa = x * c1 + z * s1, za = -x * s1 + z * c1;
+      const yb = y * cp - za * sp, zb = y * sp + za * cp;
+      const k = D / (D - zb), px = xa * k, py = -yb * k;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    }));
+    const r = Math.max(13, W * 0.034), padB = r * 3.4, padT = W * 0.02, padX = W * 0.03;
+    const S = Math.min((W - padX * 2) / (x1 - x0), (H - padB - padT) / (y1 - y0));
+    return { W, H, S, cx: W / 2 - ((x0 + x1) / 2) * S, cy: padT + (H - padB - padT) / 2 - ((y0 + y1) / 2) * S };
+  }
+
   function render() {
     dirty = false;
     if (!W) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     const cy_ = Math.cos(yaw), sy_ = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    const D = 7, S = Math.min(W, H) * 0.5 / (RADIUS * 0.8);
-    const cx = W / 2, cy = H / 2;
+    const D = 7;
+    if (!fit || fit.W !== W || fit.H !== H) fit = computeFit();
+    const S = fit.S, cx = fit.cx, cy = fit.cy;
     const rot = (p) => {   // 이동 → yaw(Y축) → pitch(X축)
       const x = p[0] - C[0], y = p[1] - C[1], z = p[2] - C[2];
       const x1 = x * cy_ + z * sy_, z1 = -x * sy_ + z * cy_;

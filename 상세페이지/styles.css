@@ -740,6 +740,7 @@ em { font-style: normal; }
   transform-origin: center bottom; will-change: transform; cursor: default; user-select: none;
   opacity: 0.6; transition: opacity .2s;
 }
+.dock-item { cursor: pointer; }
 .dock-item:hover, .dock-item:focus-visible { opacity: 1; outline: none; }
 
 

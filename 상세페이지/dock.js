@@ -112,6 +112,14 @@
   items.forEach((item, i) => {
     item.addEventListener("focus", () => setStage(KEYS[Math.floor(i / 2)], true));
     item.addEventListener("blur", rest);
+    // 클릭하면 그 오브제가 선택되어 상세페이지(구매 영역)에 반영된다
+    item.addEventListener("click", () => {
+      const key = KEYS[Math.floor(i / 2)];
+      if (typeof setDesign === "function") setDesign(key);
+      setStage(key, true);
+      const hero = document.getElementById("mallBuyBox") || document.getElementById("top");
+      setTimeout(() => { if (hero) hero.scrollIntoView({ behavior: "smooth", block: "center" }); }, 450);
+    });
   });
 
 })();

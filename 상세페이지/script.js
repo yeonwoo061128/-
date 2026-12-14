@@ -310,7 +310,7 @@ function spawnSparks(container, cx, cy) {
   const VIEW_YAW = -54 * Math.PI / 180, VIEW_PITCH = -16 * Math.PI / 180;
   // 화면에서 보이는 부품 사이 "눈에 보이는 간격"이 서로 같아지도록 오프셋 계산 (실제 z 간격은 달라도 됨)
   (function () {
-    const G = 0.5;   // 화면상 간격 (모델 단위)
+    const G = 0.167;   // 화면상 간격 (모델 단위)
     const sy = Math.sin(VIEW_YAW), cy = Math.cos(VIEW_YAW), sp = Math.sin(VIEW_PITCH);
     const vx = sy, vy = cy * sp, m = Math.hypot(vx, vy), ux = vx / m, uy = vy / m;   // 모델 z축이 화면에서 향하는 방향
     const REL0 = { wing: 0.15, objet: 0, module: 0, plate: 0 };

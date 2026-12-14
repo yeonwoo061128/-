@@ -211,39 +211,47 @@
     ctx.fillText("유해공기 게이지", cx, h * 0.1);
   }
 
-  // ---------- 연기 (몽글몽글 피어오르는 구름) ----------
+  // ---------- 연기 (참고 코드: 회색 방사형 그라디언트 + 세로로 늘어난 입자, 위로 흔들리며 상승) ----------
   const puffs = [];
-  const rnd = (seed) => { const x = Math.sin(seed * 127.1) * 43758.5453; return x - Math.floor(x); };
   function spawnSmoke(x, y) {
-    const seed = Math.random() * 1000, base = Math.max(26, W * 0.034);
-    for (let j = 0; j < 22; j++) {
-      const ang = rnd(j + seed) * Math.PI * 2, spread = base * (0.6 + rnd(j + seed + 50) * 2.2);
+    const k = Math.max(0.7, W / 1440);
+    for (let j = 0; j < 30; j++) {
+      const ang = Math.random() * Math.PI * 2, burst = (1.5 + Math.random() * 3.2) * k;
       puffs.push({
-        x, y, tx: Math.cos(ang) * spread, ty: Math.sin(ang) * spread * 0.7,
-        r0: base * (0.5 + rnd(j + seed + 100) * 0.5), r1: base * (1.3 + rnd(j + seed + 200) * 1.3),
-        rise: base * (1.6 + rnd(j + seed + 300) * 2.4), drift: (rnd(j + seed + 400) - 0.5) * base * 1.6,
-        start: performance.now() + rnd(j + seed + 500) * 220, dur: 1500 + rnd(j + seed + 600) * 700, a: 0.5 + rnd(j + seed + 700) * 0.35
+        x: x + (Math.random() - 0.5) * 30 * k, y: y + (Math.random() - 0.5) * 20 * k,
+        vx: Math.cos(ang) * burst, vy: Math.sin(ang) * burst * 0.55,
+        size: (22 + Math.random() * 40) * k, grow: (0.05 + Math.random() * 0.07) * k,
+        speed: (0.35 + Math.random() * 0.8) * k, alpha: 0.12 + Math.random() * 0.14,
+        phase: Math.random() * Math.PI * 2, t: -Math.random() * 0.15, dur: 2.4 + Math.random() * 1.6
       });
     }
   }
-  function drawSmoke(now) {
-    const ctx = mctx;
+  function drawSmoke(dt) {
+    const ctx = mctx, f = dt * 60;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     for (let i = puffs.length - 1; i >= 0; i--) {
-      const p = puffs[i], t = (now - p.start) / p.dur;
-      if (t >= 1) { puffs.splice(i, 1); continue; }
-      if (t < 0) continue;
-      const e = 1 - Math.pow(1 - Math.min(1, t * 1.4), 2);             // 처음엔 빠르게 퍼지고
-      const x = p.x + p.tx * e + p.drift * t, y = p.y + p.ty * e - p.rise * t * (0.4 + 0.6 * t);   // 점점 위로 피어오름
-      const r = p.r0 + (p.r1 - p.r0) * Math.sqrt(t);
-      const a = p.a * Math.min(1, t * 6) * Math.pow(1 - t, 1.2);
-      const g = ctx.createRadialGradient(x - r * 0.2, y - r * 0.25, r * 0.1, x, y, r);
-      g.addColorStop(0, `rgba(255,255,255,${a})`);
-      g.addColorStop(0.6, `rgba(247,249,248,${a * 0.85})`);
-      g.addColorStop(0.9, `rgba(214,224,224,${a * 0.5})`);
-      g.addColorStop(1, "rgba(214,224,224,0)");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      const p = puffs[i];
+      p.t += dt;
+      if (p.t >= p.dur) { puffs.splice(i, 1); continue; }
+      if (p.t < 0) continue;
+      const life = p.t / p.dur;
+      const damp = Math.pow(0.93, f);
+      p.vx *= damp; p.vy *= damp;                                   // 퍼지는 힘은 금세 줄고
+      p.x += p.vx * f + Math.sin(life * 5 + p.phase) * 0.6 * f;     // 좌우로 일렁이며
+      p.y += p.vy * f - p.speed * f * (0.4 + life);                 // 위로 피어오름
+      p.size += p.grow * f;
+      const env = Math.min(1, life * 10) * Math.pow(1 - life, 1.1), al = p.alpha * env;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(1.1, 1.8);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, p.size);
+      g.addColorStop(0, `rgba(205,205,205,${al})`);
+      g.addColorStop(0.5, `rgba(170,170,170,${al * 0.5})`);
+      g.addColorStop(1, "rgba(150,150,150,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, p.size, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
   }
 
@@ -282,7 +290,7 @@
     if (haze > 0.01) { sctx.fillStyle = `rgba(245,245,240,${haze * 0.55})`; sctx.fillRect(0, 0, W, H); }
     if (shown >= T2) { sctx.fillStyle = `rgba(245,42,31,${Math.min(0.12, (shown - T2) / 25 * 0.12)})`; sctx.fillRect(0, 0, W, H); }
     drawGauge(shown, col);
-    drawSmoke(now);
+    drawSmoke(dt);
   }
   requestAnimationFrame(frame);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {});

@@ -1,9 +1,9 @@
-/* SAFORM 메인 히어로: 벌 오브제(좌우 ±75° 회전) + 유해공기 계기판 + 클릭 연기 */
+/* SAFORM 제품 시연: 벌 오브제(좌우 ±75° 회전) + 유해공기 계기판 + 클릭 연기 */
 (function () {
-  const card = document.getElementById("heroCard");
-  const sc = document.getElementById("heroScene");
-  const gc = document.getElementById("heroGauge");
-  const smc = document.getElementById("heroSmoke");
+  const card = document.getElementById("demoCard");
+  const sc = document.getElementById("demoScene");
+  const gc = document.getElementById("demoGauge");
+  const smc = document.getElementById("demoSmoke");
   if (!card || !sc || !gc || !smc || !window.HONEYBEE_OBJ_TEXT) return;
   const sctx = sc.getContext("2d"), gctx = gc.getContext("2d"), mctx = smc.getContext("2d");
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -346,8 +346,8 @@
     yawTarget = clampYaw(k * MOUSE_RANGE);
   });
 
-  const statEl = document.getElementById("heroStatus");
-  const vent = document.getElementById("heroVent");
+  const statEl = document.getElementById("demoStatus");
+  const vent = document.getElementById("demoVent");
   if (vent) {
     vent.addEventListener("pointerdown", (e) => e.stopPropagation());
     vent.addEventListener("pointermove", (e) => e.stopPropagation());
@@ -393,5 +393,5 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {});
 
   // 테스트/디버그용
-  window.__hero = { setLevel: (v) => { level = v; shown = v; }, get yaw() { return yawOff; }, setYaw: (v) => { yawTarget = clampYaw(v); } };
+  window.__demo = { setLevel: (v) => { level = v; shown = v; }, get yaw() { return yawOff; }, setYaw: (v) => { yawTarget = clampYaw(v); } };
 })();

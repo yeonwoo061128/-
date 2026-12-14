@@ -181,68 +181,76 @@
            기존 '제품 상세보기' 내용 (디자인 철학 + 모드 체험 + 제품 구조 + 공간 연출)
            ========================================================= -->
       <div id="product-detail">
-        <!-- 2-2. 모드 · 경고 체험 -->
-        <section class="section band-green detail-band">
+        <!-- 2-2. 제품 소개 (3D 오브제 · 클릭하면 소리와 멘트) -->
+        <section class="section band-green detail-band intro-section">
           <div class="container">
-            <div class="section-header center">
-              <span class="eyebrow">02 SMART LIGHT</span>
-              <h2 class="section-title">빛의 색으로 <em>공기 상태</em>를 바로 알려줘요</h2>
-              <p class="section-desc">
-                버튼을 눌러 평상시, 무드등, 비상시 3가지 상태를 직접 확인해 보세요.
+            <div class="intro-stage">
+          <!-- 왼쪽: 평소엔 은은한 빛 -->
+          <aside class="flow-side flow-side--left" aria-label="평소엔 은은한 빛">
+            <p><i class="flow-dot flow-dot--ivory"></i>평소엔<br />은은한 빛</p>
+            <svg viewBox="0 0 100 100" class="flow-ast" aria-hidden="true">
+              <use href="#ast" />
+              <path d="M30 50h40M60 42l9 8-9 8" fill="none" stroke="#faf8f1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </aside>
+
+          <!-- 3D 뷰어 -->
+          <div class="viewer-3d-card" id="viewer3dDropzone" data-state="0">
+            <span class="chip viewer-chip">드래그해서 360° 회전 · 스크롤로 확대</span>
+
+            <div class="viewer-canvas-wrap" id="viewerCanvasWrap">
+              <canvas id="objCanvas" tabindex="0" aria-label="허니비 조명 3D 모델. 클릭하면 멘트가 나옵니다."></canvas>
+              <p class="viewer-fallback" id="viewerFallback" hidden>
+                3D 뷰어를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 페이지를 다시 열어 주세요.
               </p>
             </div>
 
-            <div class="shape-host">
-          <svg class="shape shape-ast" style="left:-3rem;top:-2.4rem;width:6.6rem;height:6.6rem;color:#fff"><use href="#ast" /></svg>
-          <span class="shape shape-dot" style="right:8%;top:-2.2rem;width:3.8rem;height:3.8rem;background:var(--blue)"></span>
-          <svg class="shape shape-ast" style="right:-2.8rem;bottom:-2.6rem;width:6.4rem;height:6.4rem;color:#fff"><use href="#ast" /></svg>
-          <span class="shape shape-pill" style="left:20%;bottom:-1.7rem;width:8rem;height:2.8rem;background:var(--blue)"></span>
-          <span class="shape shape-dot" style="left:-1.4rem;bottom:28%;width:2.6rem;height:2.6rem;background:#fff"></span>
-            <div class="simulator-wrap" data-state="normal" id="simulatorWrap">
-              <div class="simulator-stage">
-                <div class="stage-glow" id="stageGlow"></div>
-                <div class="stage-image-box">
-                  <img src="assets/obj-bee-normal.png" alt="현재 선택된 모드 이미지" id="simImage" />
-                </div>
-              </div>
+            <div class="lamp-msg" id="lampMsg" role="status" aria-live="polite"></div>
 
-              <div class="simulator-panel">
-                <div class="mode-tabs" role="tablist" aria-label="제품 작동 모드 선택">
-                  <button type="button" class="mode-tab is-active" data-mode="normal">
-                    <span class="dot dot-white"></span>
-                    <div>
-                      <strong>평상시 (정상)</strong>
-                      <small>화이트 · 공기 질 양호</small>
-                    </div>
-                  </button>
-                  <button type="button" class="mode-tab" data-mode="mood">
-                    <span class="dot dot-amber"></span>
-                    <div>
-                      <strong>무드등 모드</strong>
-                      <small>웜 옐로우 · 인테리어/수면 조명</small>
-                    </div>
-                  </button>
-                  <button type="button" class="mode-tab" data-mode="alert">
-                    <span class="dot dot-danger"></span>
-                    <div>
-                      <strong>비상시 · 적색 경고</strong>
-                      <small>적색 경고등 + 경고음</small>
-                    </div>
-                  </button>
-                </div>
-
-                <div class="mode-detail-card" id="modeDetailCard">
-                  <span class="status-badge" id="statusBadge">NORMAL · 화이트 모드</span>
-                  <h3 id="modeTitle">깨끗한 공기를 비추는 화이트 데일리 조명</h3>
-                  <p id="modeDesc">
-                    유해공기가 감지되지 않는 평상시에는 깔끔한 화이트 톤으로 벽면 오브제 본연의
-                    입체감을 살려줍니다.
-                  </p>
-
-                </div>
-              </div>
+            <div class="viewer-bottombar">
+              <span class="viewer-status" id="objStatusText">클릭하면 멘트가 나옵니다 · 현재 흰색</span>
+              <button type="button" class="pill pill--line pill--sm" id="resetViewBtn">
+                <span class="pill-label">각도 초기화</span><span class="pill-arrow"></span>
+              </button>
             </div>
           </div>
+
+          <!-- 오른쪽: 위험할 땐 붉은 경고 -->
+          <aside class="flow-side flow-side--right" aria-label="위험할 땐 붉은 경고">
+            <p><i class="flow-dot flow-dot--red"></i>위험할 땐<br />붉은 경고</p>
+            <svg viewBox="0 0 100 100" class="flow-bang" aria-hidden="true">
+              <path d="M50 6c10 0 14 7 22 9s16 4 18 14-3 15-3 23 6 14 2 24-13 11-20 17-12 11-19 11-14-5-20-11-16-7-20-17 2-16 2-24-5-13-3-23 10-12 18-14 12-9 21-9z" fill="currentColor" />
+              <rect x="44" y="26" width="12" height="30" rx="6" fill="#faf8f1" />
+              <circle cx="50" cy="69" r="6.5" fill="#faf8f1" />
+            </svg>
+          </aside>
+        </div>
+
+        <!-- 색상 변경 버튼: 색상 / 모드 / 색 이름 -->
+        <div class="mode-row" role="group" aria-label="조명 색상 선택">
+          <button type="button" class="mode-btn is-active" data-state="0" aria-pressed="true">
+            <i class="mode-dot dot-white"></i>
+            <span class="mode-text">
+              <strong>평상시</strong>
+              <em>흰색</em>
+            </span>
+          </button>
+          <button type="button" class="mode-btn" data-state="1" aria-pressed="false">
+            <i class="mode-dot dot-yellow"></i>
+            <span class="mode-text">
+              <strong>무드등</strong>
+              <em>연노랑색</em>
+            </span>
+          </button>
+          <button type="button" class="mode-btn mode-btn--alert" data-state="2" aria-pressed="false">
+            <i class="mode-dot dot-red"></i>
+            <span class="mode-text">
+              <strong>비상시</strong>
+              <em>빨간색</em>
+            </span>
+          </button>
+        </div>
+      </div>
           </div>
         </section>
 
@@ -419,8 +427,12 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/examples/js/loaders/OBJLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/examples/js/controls/OrbitControls.js"></script>
   <script src="../assets/honeybee-model.js"></script>
   <script src="../cart.js"></script>
   <script src="script.js"></script>
+  <script src="viewer.js"></script>
 </body>
 </html>

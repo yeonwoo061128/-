@@ -52,7 +52,7 @@
     const d = ringTarget - ringRot;
     if (onSettle && Math.abs(d) < 0.3) onSettle();   // 거의 도착하면 텍스트를 먼저 페이드 인
     if (Math.abs(d) < 0.002) { ringRot = ringTarget; paint(); ringRaf = 0; lastT = 0; if (onSettle) onSettle(); return; }
-    ringRot += d * (1 - Math.exp(-dt * 2.6));   // 프레임과 무관한 느긋한 감속
+    ringRot += d * (1 - Math.exp(-dt * 1.8));   // 프레임과 무관한 느긋한 감속
     paint();
     ringRaf = requestAnimationFrame(tick);
   }

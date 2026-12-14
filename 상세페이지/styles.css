@@ -764,3 +764,5 @@ em { font-style: normal; }
 
 .pick-stage.is-swap .pick-img .pick-obj { opacity: inherit; }
 @media (max-width: 1100px) { .pick-img .pick-obj:not(.is-active) { visibility: hidden; } }
+
+.dock-item svg { width: 2.3rem; height: 2.3rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }

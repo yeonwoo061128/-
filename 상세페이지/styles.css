@@ -715,7 +715,10 @@ em { font-style: normal; }
 .pick-img::after { content: ""; position: absolute; right: 0; top: 14%; bottom: 14%; width: 1px; background: rgba(38,38,34,0.16); }
 .pick-info { padding: 2.2rem 1rem 2rem 3rem; display: flex; flex-direction: column; justify-content: center; gap: 0.7rem; transition: opacity .16s ease; }
 .pick-stage.is-swap .pick-info { opacity: 0; }
-.pick-stage .pick-info { position: relative; z-index: 20; }   /* 오브제가 텍스트 뒤로 지나가게 */
+.pick-stage .pick-info { position: relative; z-index: 20; }
+/* 텍스트·구분선 뒤에 섹션 배경색을 50% 투명도로 깔아, 지나가는 오브제가 글씨를 방해하지 않게 */
+.pick-stage .pick-info::before { content: ""; position: absolute; inset: 0 -1.5rem 0 0; background: rgba(219,229,230,0.5); z-index: -1; -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); pointer-events: none; }
+.pick-img::after { z-index: 21; }   /* 오브제가 텍스트 뒤로 지나가게 */
 .pick-eyebrow { font-size: 0.75rem; letter-spacing: 0.18em; color: var(--muted); font-weight: 700; }
 .pick-name { margin: 0; font-size: 3.2rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
 .pick-name small { margin-left: 0.55rem; font-size: 1.15rem; font-weight: 500; color: var(--body); letter-spacing: 0; }

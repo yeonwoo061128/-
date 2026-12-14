@@ -295,7 +295,7 @@ function spawnSparks(container, cx, cy) {
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const COL = { wing: "#fbfaf6", objet: "#efeee9", module: "#9fb7bd", plate: "#6f858b" };
   const SPECIAL = { Eye: "#55554d", Eye_Inner: "#8d8d84", Body_Speaker: "#3d3d38", Body_Peg_L: "#3d3d38", Body_Peg_R: "#3d3d38", Body_Hanger: "#3d3d38" };
-  const GAP = 1.2;   // 세 부품 묶음의 중심 사이 간격(동일)
+  
   const OFF = { wing: 0, objet: 0, module: 0, plate: 0 };
   const REL = { wing: 0.15, objet: 0, module: 0, plate: 0 };
   function layerOf(n) {
@@ -306,17 +306,37 @@ function spawnSparks(container, cx, cy) {
   }
   const GROUP = { wing: 1, objet: 1, module: 2, plate: 3 };
 
-  // 묶음(1: 날개+오브제, 2: 모듈, 3: 뒷판)의 z 중심을 구해 간격이 정확히 같아지도록 오프셋 계산
+  // 보는 각도 (HOME과 공유)
+  const VIEW_YAW = -54 * Math.PI / 180, VIEW_PITCH = -16 * Math.PI / 180;
+  // 화면에서 보이는 부품 사이 "눈에 보이는 간격"이 서로 같아지도록 오프셋 계산 (실제 z 간격은 달라도 됨)
   (function () {
-    const acc = { 1: [0, 0], 2: [0, 0], 3: [0, 0] };
-    Object.keys(parts).forEach((name) => {
-      const g = GROUP[layerOf(name)];
-      parts[name].forEach((f) => f.forEach((i) => { acc[g][0] += V[i][2]; acc[g][1]++; }));
-    });
-    const cz = (g) => acc[g][0] / acc[g][1];
-    const target = { 1: GAP, 2: 0, 3: -GAP };
-    const shift = {}; [1, 2, 3].forEach((g) => { shift[g] = target[g] - cz(g); });
-    Object.keys(OFF).forEach((L) => { OFF[L] = shift[GROUP[L]] + REL[L]; });
+    const G = 0.5;   // 화면상 간격 (모델 단위)
+    const sy = Math.sin(VIEW_YAW), cy = Math.cos(VIEW_YAW), sp = Math.sin(VIEW_PITCH);
+    const vx = sy, vy = cy * sp, m = Math.hypot(vx, vy), ux = vx / m, uy = vy / m;   // 모델 z축이 화면에서 향하는 방향
+    const REL0 = { wing: 0.15, objet: 0, module: 0, plate: 0 };
+    const cp = Math.cos(VIEW_PITCH), D = 7;
+    // 원근까지 포함해 실제로 화면에 투영한 뒤, 부품 사이 "보이는 간격"을 반복 보정으로 일정하게 맞춘다
+    const bounds = (T) => {
+      const I = { 1: [1e9, -1e9], 2: [1e9, -1e9], 3: [1e9, -1e9] };
+      Object.keys(parts).forEach((name) => {
+        const L = layerOf(name), g = GROUP[L];
+        parts[name].forEach((f) => f.forEach((i) => {
+          const x = V[i][0], y = V[i][1], z = V[i][2] + REL0[L] + T[g];
+          const xa = x * cy + z * sy, za = -x * sy + z * cy;
+          const yb = y * cp - za * sp, zb = y * sp + za * cp, k = D / (D - zb);
+          const s = xa * k * ux + (-yb * k) * uy;
+          I[g][0] = Math.min(I[g][0], s); I[g][1] = Math.max(I[g][1], s);
+        }));
+      });
+      return I;
+    };
+    const T = { 1: 1.2, 2: 0, 3: -1.2 };
+    for (let n = 0; n < 40; n++) {
+      const I = bounds(T);
+      T[1] += (G - (I[1][0] - I[2][1])) / m * 0.7;
+      T[3] -= (G - (I[2][0] - I[3][1])) / m * 0.7;
+    }
+    Object.keys(OFF).forEach((L) => { OFF[L] = T[GROUP[L]] + REL[L]; });
   })();
 
   // --- 삼각형 만들기 (분해 오프셋 적용) ---
@@ -339,7 +359,7 @@ function spawnSparks(container, cx, cy) {
   const RADIUS = Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) / 2;
 
   // --- 상태 ---
-  const HOME = { yaw: -24 * Math.PI / 180, pitch: -32 * Math.PI / 180 };
+  const HOME = { yaw: VIEW_YAW, pitch: VIEW_PITCH };
   let yaw = HOME.yaw, pitch = HOME.pitch;
   let hoverG = 0, activeG = 0, hoverFromItem = 0;
   let W = 0, H = 0, dpr = 1, dirty = true, drawn = [], badges = [];

@@ -705,7 +705,7 @@ em { font-style: normal; }
 .pick-stage {
   aspect-ratio: 5 / 3; margin: 0 auto;
   display: grid; grid-template-columns: 1fr 1fr;
-  background: none; overflow: visible; cursor: pointer;
+  background: none; overflow: visible; cursor: default;
   transform: scale(0.84); filter: brightness(0.8) saturate(0.9);
   transition: transform .45s cubic-bezier(.2, 1.2, .4, 1), filter .35s ease;
   outline: none;
@@ -734,12 +734,10 @@ em { font-style: normal; }
   position: relative; width: 3.4rem; height: 3.4rem; flex: 0 0 3.4rem; padding: 0;
   border: 0; background: transparent; box-shadow: none;
   display: grid; place-items: center; font: inherit; font-size: 2rem; color: var(--ink);
-  transform-origin: center bottom; will-change: transform; cursor: pointer; user-select: none;
+  transform-origin: center bottom; will-change: transform; cursor: default; user-select: none;
   opacity: 0.6; transition: opacity .2s;
 }
 .dock-item:hover, .dock-item:focus-visible { opacity: 1; outline: none; }
-.dock-item.is-selected { opacity: 1; }
-.dock-item.is-selected::after { content: ""; position: absolute; bottom: -0.55rem; left: 50%; width: 0.4rem; height: 0.4rem; margin-left: -0.2rem; border-radius: 50%; background: var(--ink); }
 
 .dock-item:nth-child(2n) { margin-right: 1.8rem; }
 .dock-item:nth-child(6) { margin-right: 0; }

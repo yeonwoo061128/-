@@ -35,10 +35,7 @@
     }
     stage.classList.toggle("is-hot", hot);
   }
-  function markSelected() {
-    const k = KEYS.indexOf(selectedKey());
-    items.forEach((it, i) => it.classList.toggle("is-selected", Math.floor(i / 2) === k));
-  }
+  function markSelected() {}   // 클릭 선택은 사용하지 않음
   function rest() { setStage(selectedKey(), false); markSelected(); }
   render(selectedKey()); shownKey = selectedKey(); markSelected();
 
@@ -75,17 +72,4 @@
     item.addEventListener("blur", rest);
   });
 
-  // 선택: 아이콘(또는 박스)을 누르면 구매 영역에 반영
-  function choose(key) {
-    if (typeof setDesign === "function") setDesign(key);
-    if (typeof burstAround === "function") burstAround(stage, key);
-    shownKey = null; setStage(key, stage.classList.contains("is-hot")); markSelected();
-    setTimeout(() => {
-      const hero = document.getElementById("mallBuyBox");
-      if (hero) hero.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 1100);
-  }
-  items.forEach((item, i) => item.addEventListener("click", () => choose(KEYS[Math.floor(i / 2)])));
-  stage.addEventListener("click", () => choose(shownKey || selectedKey()));
-  stage.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(shownKey || selectedKey()); } });
 })();

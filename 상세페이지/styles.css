@@ -713,9 +713,8 @@ em { font-style: normal; }
 .pick-stage.is-hot { transform: scale(1); filter: none; }
 .pick-img { display: grid; place-items: center; position: relative; }
 .pick-img::after { content: ""; position: absolute; right: 0; top: 14%; bottom: 14%; width: 1px; background: rgba(38,38,34,0.16); }
-.pick-img img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1.4rem 1.6rem rgba(38,38,34,0.22)); transition: opacity .12s ease; }
 .pick-info { padding: 2.2rem 1rem 2rem 3rem; display: flex; flex-direction: column; justify-content: center; gap: 0.7rem; transition: opacity .12s ease; }
-.pick-stage.is-swap .pick-img img, .pick-stage.is-swap .pick-info { opacity: 0; }
+.pick-stage.is-swap .pick-info { opacity: 0; }
 .pick-eyebrow { font-size: 0.75rem; letter-spacing: 0.18em; color: var(--muted); font-weight: 700; }
 .pick-name { margin: 0; font-size: 3.2rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
 .pick-name small { margin-left: 0.55rem; font-size: 1.15rem; font-weight: 500; color: var(--body); letter-spacing: 0; }
@@ -748,16 +747,16 @@ em { font-style: normal; }
 #designs .pick-stage { flex: 1 1 0; min-height: 12rem; width: auto; max-width: min(62rem, 100%); align-self: center; margin: 0; }
 #designs .dock { flex: none; height: 6.2rem; margin-top: 0; padding: 0.6rem 1.2rem 0; }
 
-/* 좌우에 선택되지 않은 오브제를 어둡게, 호버한 오브제는 가운데에 밝고 크게 */
+/* 오브제 3개는 고정 순서로 나란히, 선택된 것은 가운데에서 밝고 크게 / 나머지는 양옆에 어둡게 (슬라이드) */
 #designs .pick-wrap { flex: 1 1 0; min-height: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 #designs .pick-wrap .pick-stage { flex: 1 1 0; position: relative; z-index: 2; }
-.pick-side {
-  position: absolute; top: 50%; width: 15rem; height: 15rem; object-fit: contain; z-index: 1; pointer-events: none;
-  transform: translateY(-50%) scale(0.85); opacity: 0.85;
+.pick-img { position: relative; }
+.pick-img .pick-obj {
+  position: absolute; left: 50%; top: 50%; object-fit: contain; pointer-events: none;
+  transition: transform .6s cubic-bezier(.22, 1, .36, 1), opacity .4s ease, filter .4s ease;
   filter: brightness(0.42) saturate(0.5) drop-shadow(0 1rem 1rem rgba(38,38,34,0.25));
-  transition: opacity .12s ease, transform .4s ease;
+  will-change: transform;
 }
-.pick-side--l { left: -4rem; transform: translateY(-50%) scale(0.85) rotate(-6deg); }
-.pick-side--r { right: -4rem; transform: translateY(-50%) scale(0.85) rotate(6deg); }
-.pick-wrap.is-swap .pick-side { opacity: 0; }
-@media (max-width: 1100px) { .pick-side { display: none; } }
+.pick-img .pick-obj.is-active { filter: drop-shadow(0 1.4rem 1.6rem rgba(38,38,34,0.22)); z-index: 2; }
+.pick-stage.is-swap .pick-img .pick-obj { opacity: inherit; }
+@media (max-width: 1100px) { .pick-img .pick-obj:not(.is-active) { opacity: 0 !important; } }

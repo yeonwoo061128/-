@@ -17,19 +17,25 @@
 
   function render(key) {
     const d = INFO[key], a = (typeof DESIGN_ASSETS !== "undefined" && DESIGN_ASSETS[key]) || {};
-    $("pickImgEl").src = (a.img && a.img.normal) || ("assets/obj-" + key + "-normal.png");
-    $("pickImgEl").alt = d.name + " (" + d.sub + ") 오브제";
     $("pickEyebrow").textContent = d.eyebrow;
     $("pickName").textContent = d.name; $("pickSub").textContent = d.sub;
     $("pickPrice").textContent = a.priceSale || "129,000원"; $("pickOrigin").textContent = a.priceOrigin || "";
     $("pickNote").textContent = d.note;
     $("pickTags").innerHTML = d.tags.map((t) => "<li>" + t + "</li>").join("");
   }
-  function renderSides(key) {
-    const k = KEYS.indexOf(key);
-    const imgOf = (kk) => { const a = (typeof DESIGN_ASSETS !== "undefined" && DESIGN_ASSETS[kk]) || {}; return (a.img && a.img.normal) || ("assets/obj-" + kk + "-normal.png"); };
-    $("pickSideL").src = imgOf(KEYS[(k + 2) % 3]);     // 선택 안 된 오브제는 좌우에 어둡게
-    $("pickSideR").src = imgOf(KEYS[(k + 1) % 3]);
+  // 오브제 3개는 항상 같은 순서(벌 · 흰개미 · 나방). 선택된 것이 가운데로 슬라이드하고 나머지는 양옆에 어둡게
+  const cell = $("pickImg"), objs = Array.from(cell.querySelectorAll(".pick-obj"));
+  function layout(key) {
+    const k = KEYS.indexOf(key), cw = cell.offsetWidth, ch = cell.offsetHeight;
+    const S = Math.min(cw * 0.96, ch * 0.96);
+    objs.forEach((el, i) => {
+      const d = i - k, far = Math.abs(d) > 1;
+      const x = d === 0 ? 0 : d < 0 ? -(cw * 0.5 + S * 0.36) * -d : (cw * 1.5 + S * 0.36) + (d - 1) * S * 0.5;
+      el.style.width = el.style.height = S + "px";
+      el.style.transform = `translate(-50%, -50%) translateX(${x}px) scale(${d === 0 ? 1 : 0.62})`;
+      el.style.opacity = far ? 0 : 1;
+      el.classList.toggle("is-active", d === 0);
+    });
   }
   const wrap = $("pickWrap");
   const selectedKey = () => (typeof currentDesign !== "undefined" ? currentDesign : "bee");
@@ -37,14 +43,17 @@
   function setStage(key, hot) {
     if (key !== shownKey) {
       stage.classList.add("is-swap"); wrap.classList.add("is-swap");
-      setTimeout(() => { render(key); renderSides(key); stage.classList.remove("is-swap"); wrap.classList.remove("is-swap"); }, 110);
+      layout(key);
+      setTimeout(() => { render(key); stage.classList.remove("is-swap"); wrap.classList.remove("is-swap"); }, 110);
       shownKey = key;
     }
     stage.classList.toggle("is-hot", hot);
   }
   function markSelected() {}   // 클릭 선택은 사용하지 않음
   function rest() { setStage(selectedKey(), false); markSelected(); }
-  render(selectedKey()); renderSides(selectedKey()); shownKey = selectedKey(); markSelected();
+  render(selectedKey()); layout(selectedKey()); shownKey = selectedKey(); markSelected();
+
+  if (window.ResizeObserver) new ResizeObserver(() => layout(shownKey || selectedKey())).observe(cell); else window.addEventListener("resize", () => layout(shownKey || selectedKey()));
 
   // 독 확대 · 물결 모션: 아이콘 하나하나가 마우스와의 거리에 따라 따로 올라옴
   function moveDock(clientX) {

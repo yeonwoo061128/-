@@ -703,10 +703,10 @@ em { font-style: normal; }
 
 /* ---------- 오브제 고르기: 5:3 스테이지 + 하단 독 ---------- */
 .pick-stage {
-  width: min(62rem, 100%); aspect-ratio: 5 / 3; margin: 0.5rem auto 0;
+  aspect-ratio: 5 / 3; margin: 0 auto;
   display: grid; grid-template-columns: 1fr 1fr;
   background: none; overflow: visible; cursor: pointer;
-  transform: scale(0.8); filter: brightness(0.8) saturate(0.9);
+  transform: scale(0.84); filter: brightness(0.8) saturate(0.9);
   transition: transform .45s cubic-bezier(.2, 1.2, .4, 1), filter .35s ease;
   outline: none;
 }
@@ -743,3 +743,11 @@ em { font-style: normal; }
 
 .dock-item:nth-child(2n) { margin-right: 1.8rem; }
 .dock-item:nth-child(6) { margin-right: 0; }
+
+/* 오브제 고르기: 제목·박스·아이콘이 한 화면(세로)에 꼭 들어오도록, 남는 높이를 박스가 채움 */
+#designs { padding: 2rem 0 1.2rem; min-height: calc(100vh - var(--header-h)); display: flex; flex-direction: column; }
+#designs > .container { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+#designs .section-header { margin-bottom: 0.4rem; }
+#designs .section-title { font-size: 2.3rem; }
+#designs .pick-stage { flex: 1 1 0; min-height: 12rem; width: auto; max-width: min(62rem, 100%); align-self: center; margin: 0; }
+#designs .dock { flex: none; height: 6.2rem; margin-top: 0; padding: 0.6rem 1.2rem 0; }

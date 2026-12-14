@@ -25,18 +25,44 @@
   }
   // 오브제 3개는 항상 같은 순서(벌 · 흰개미 · 나방). 선택된 것이 가운데로 슬라이드하고 나머지는 양옆에 어둡게
   const cell = $("pickImg"), objs = Array.from(cell.querySelectorAll(".pick-obj"));
-  function layout(key) {
-    const k = KEYS.indexOf(key), cw = cell.offsetWidth, ch = cell.offsetHeight;
+  // 원형 캐러셀: 3개가 링 위에 120°씩 놓이고, 링이 회전하며 선택된 것이 정면(가운데)으로 온다
+  let ringRot = 0, ringTarget = 0, ringRaf = 0, ringInit = false;
+  function paint() {
+    const cw = cell.offsetWidth, ch = cell.offsetHeight;
     const S = Math.min(cw * 0.96, ch * 0.96);
+    const XL = cw * 0.5 + S * 0.36, XR = cw * 1.5 + S * 0.36;
     objs.forEach((el, i) => {
-      const d = i - k, far = Math.abs(d) > 1;
-      const x = d === 0 ? 0 : d < 0 ? -(cw * 0.5 + S * 0.36) * -d : (cw * 1.5 + S * 0.36) + (d - 1) * S * 0.5;
+      const a = (i - ringRot) * (Math.PI * 2 / 3);
+      const sn = Math.sin(a), z = Math.cos(a);            // z: 1 정면 ~ -0.5 뒤
+      const t = Math.max(0, Math.min(1, (z + 0.5) / 1.5)); // 0 뒤 ~ 1 정면
+      const e = t * t * (3 - 2 * t);
+      const x = sn >= 0 ? (sn / 0.866) * XR : (sn / 0.866) * XL;
+      const sc = 0.62 + 0.38 * e;
       el.style.width = el.style.height = S + "px";
-      el.style.transform = `translate(-50%, -50%) translateX(${x}px) scale(${d === 0 ? 1 : 0.62})`;
-      el.style.opacity = far ? 0 : 1;
-      el.classList.toggle("is-active", d === 0);
+      el.style.transform = `translate(-50%, -50%) translateX(${x}px) translateY(${(1 - e) * -S * 0.04}px) scale(${sc})`;
+      el.style.filter = `brightness(${0.42 + 0.58 * e}) saturate(${0.5 + 0.5 * e}) drop-shadow(0 ${1 + 0.4 * e}rem ${1 + 0.6 * e}rem rgba(38,38,34,${0.25 - 0.03 * e}))`;
+      el.style.zIndex = Math.round(e * 10);
+      el.style.opacity = 1;
+      el.classList.toggle("is-active", e > 0.98);
     });
   }
+  function tick() {
+    const d = ringTarget - ringRot;
+    if (Math.abs(d) < 0.001) { ringRot = ringTarget; paint(); ringRaf = 0; return; }
+    ringRot += d * 0.085;
+    paint();
+    ringRaf = requestAnimationFrame(tick);
+  }
+  function layout(key) {
+    const k = KEYS.indexOf(key);
+    if (!ringInit) { ringRot = ringTarget = k; ringInit = true; paint(); return; }
+    // 가장 가까운 방향(최단 경로)으로 회전
+    let d = ((k - ringTarget) % 3 + 3) % 3;
+    if (d === 2) d = -1;
+    if (d !== 0) ringTarget += d;
+    if (!ringRaf) ringRaf = requestAnimationFrame(tick); else paint();
+  }
+
   const wrap = $("pickWrap");
   const selectedKey = () => (typeof currentDesign !== "undefined" ? currentDesign : "bee");
   let shownKey = null;
@@ -53,7 +79,7 @@
   function rest() { setStage(selectedKey(), false); markSelected(); }
   render(selectedKey()); layout(selectedKey()); shownKey = selectedKey(); markSelected();
 
-  if (window.ResizeObserver) new ResizeObserver(() => layout(shownKey || selectedKey())).observe(cell); else window.addEventListener("resize", () => layout(shownKey || selectedKey()));
+  if (window.ResizeObserver) new ResizeObserver(() => paint()).observe(cell); else window.addEventListener("resize", paint);
 
   // 독 확대 · 물결 모션: 아이콘 하나하나가 마우스와의 거리에 따라 따로 올라옴
   function moveDock(clientX) {

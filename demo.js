@@ -273,6 +273,31 @@
       src.start(t0); src.stop(t0 + dur + 0.05);
     } catch (e) { /* 소리를 쓸 수 없으면 무시 */ }
   }
+  // 후우~ : 창문이 열릴 때의 바람 소리 (저역 통과 노이즈 + 천천히 일렁이는 돌풍)
+  function playWind() {
+    try {
+      const ac = typeof getAudio === "function" ? getAudio() : null; if (!ac) return;
+      if (!noiseBuf) {
+        noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+        const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      const t0 = ac.currentTime, dur = 2.8;
+      const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 0.7;
+      bp.frequency.setValueAtTime(380, t0); bp.frequency.linearRampToValueAtTime(900, t0 + dur * 0.45); bp.frequency.linearRampToValueAtTime(420, t0 + dur);
+      const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2400;
+      const gust = ac.createGain(); gust.gain.value = 1;                      // 돌풍(느린 출렁임)
+      const lfo = ac.createOscillator(), lfoG = ac.createGain(); lfo.frequency.value = 1.6; lfoG.gain.value = 0.28;
+      lfo.connect(lfoG); lfoG.connect(gust.gain);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(0.5, t0 + 0.7);
+      g.gain.linearRampToValueAtTime(0.38, t0 + dur * 0.65);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(bp); bp.connect(lp); lp.connect(gust); gust.connect(g); g.connect(ac.destination);
+      src.start(t0); lfo.start(t0); src.stop(t0 + dur + 0.05); lfo.stop(t0 + dur + 0.05);
+    } catch (e) { /* 소리를 쓸 수 없으면 무시 */ }
+  }
   const puffs = [];
   function spawnSmoke(x, y, n) {
     const k = Math.max(0.7, W / 1440);
@@ -351,7 +376,7 @@
   if (vent) {
     vent.addEventListener("pointerdown", (e) => e.stopPropagation());
     vent.addEventListener("pointermove", (e) => e.stopPropagation());
-    vent.addEventListener("click", () => { ventTimer = 2.6; lastClick = 0; });
+    vent.addEventListener("click", () => { ventTimer = 2.6; lastClick = 0; playWind(); });
   }
   const legend = Array.from(document.querySelectorAll("#demoLegend li"));
   let legendOn = -1;

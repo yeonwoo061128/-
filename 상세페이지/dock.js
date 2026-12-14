@@ -39,31 +39,25 @@
   function rest() { setStage(selectedKey(), false); markSelected(); }
   render(selectedKey()); shownKey = selectedKey(); markSelected();
 
-  // 독 확대 · 물결 모션: 아이콘 2개가 한 묶음으로 같이 올라옴
+  // 독 확대 · 물결 모션: 아이콘 하나하나가 마우스와의 거리에 따라 따로 올라옴
   function moveDock(clientX) {
-    const maxScale = 1.8, range = 150, maxLift = 40;
-    for (let g = 0; g < 3; g++) {
-      const a = items[g * 2].getBoundingClientRect(), b = items[g * 2 + 1].getBoundingClientRect();
-      const center = (a.left + b.right) / 2;                 // 묶음의 가운데
-      const inf = Math.max(0, 1 - Math.abs(clientX - center) / range);
-      const tf = `translateY(${-Math.pow(inf, 1.5) * maxLift}px) scale(${1 + inf * (maxScale - 1)})`;
-      items[g * 2].style.transform = tf; items[g * 2 + 1].style.transform = tf;
-    }
+    const maxScale = 1.8, range = 130, maxLift = 35;
+    items.forEach((item) => {
+      const r = item.getBoundingClientRect();
+      const inf = Math.max(0, 1 - Math.abs(clientX - (r.left + r.width / 2)) / range);
+      item.style.transform = `translateY(${-Math.pow(inf, 1.5) * maxLift}px) scale(${1 + inf * (maxScale - 1)})`;
+    });
   }
   function resetDock() { items.forEach((item) => { item.style.transform = "translateY(0) scale(1)"; }); }
 
   let cur = -1;
   dock.addEventListener("pointermove", (e) => {
     moveDock(e.clientX);
-    // 아이콘이 솟아도 깜빡이지 않도록, 가장 가까운 묶음 기준으로 미리보기를 정함
+    // 아이콘이 솟아도 깜빡이지 않도록, 가장 가까운 아이콘 기준. 이미지는 아이콘 2개당 하나
     let best = -1, bd = 1e9;
-    for (let g = 0; g < 3; g++) {
-      const ra = items[g * 2].getBoundingClientRect(), rb = items[g * 2 + 1].getBoundingClientRect();
-      const d = e.clientX < ra.left ? ra.left - e.clientX : e.clientX > rb.right ? e.clientX - rb.right : 0;
-      if (d < bd) { bd = d; best = g; }
-    }
+    items.forEach((it, i) => { const r = it.getBoundingClientRect(); const d = Math.abs(e.clientX - (r.left + r.width / 2)); if (d < bd) { bd = d; best = i; } });
     const w = items[0].getBoundingClientRect().width;
-    if (bd < w * 0.6) { if (best !== cur) { cur = best; setStage(KEYS[best], true); } }
+    if (bd < w * 0.9) { const g = Math.floor(best / 2); if (g !== cur) { cur = g; setStage(KEYS[g], true); } }
     else if (cur !== -1) { cur = -1; rest(); }
   });
   dock.addEventListener("pointerleave", () => { resetDock(); cur = -1; rest(); });

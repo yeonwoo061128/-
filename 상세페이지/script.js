@@ -307,10 +307,10 @@ function spawnSparks(container, cx, cy) {
   const GROUP = { wing: 1, objet: 1, module: 2, plate: 3 };
 
   // 보는 각도 (HOME과 공유)
-  const VIEW_YAW = -36 * Math.PI / 180, VIEW_PITCH = -38 * Math.PI / 180;
+  const VIEW_YAW = -52 * Math.PI / 180, VIEW_PITCH = -34 * Math.PI / 180;
   // 화면에서 보이는 부품 사이 "눈에 보이는 간격"이 서로 같아지도록 오프셋 계산 (실제 z 간격은 달라도 됨)
   (function () {
-    const G = -0.25;   // 화면상 간격 (모델 단위)
+    const G = -0.02;   // 화면상 간격 (모델 단위)
     const sy = Math.sin(VIEW_YAW), cy = Math.cos(VIEW_YAW), sp = Math.sin(VIEW_PITCH);
     const vx = sy, vy = cy * sp, m = Math.hypot(vx, vy), ux = vx / m, uy = vy / m;   // 모델 z축이 화면에서 향하는 방향
     const REL0 = { wing: 0.15, objet: 0, module: 0, plate: 0 };
@@ -391,7 +391,7 @@ function spawnSparks(container, cx, cy) {
       x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
     }));
     const r = Math.max(13, W * 0.034), padB = r * 3.4, padT = W * 0.02, padX = W * 0.03;
-    const S = Math.min((W - padX * 2) / (x1 - x0), (H - padB - padT) / (y1 - y0));
+    const S = 0.78 * Math.min((W - padX * 2) / (x1 - x0), (H - padB - padT) / (y1 - y0));   // 전체 크기를 줄임
     return { W, H, S, cx: W / 2 - ((x0 + x1) / 2) * S, cy: padT + (H - padB - padT) / 2 - ((y0 + y1) / 2) * S };
   }
 

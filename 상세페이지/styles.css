@@ -594,7 +594,6 @@ em { font-style: normal; }
 
 /* ---------- 02 제품 소개 (3D 뷰어) ---------- */
 /* ---------- 제품 소개 (3D) ---------- */
-.intro-section .flow-ast { color: #fff; }
 .intro-section .flow-side p { color: var(--ink); }
 .intro-stage {
   display: grid;

@@ -216,7 +216,8 @@ em { font-style: normal; }
   position: relative;
   width: 100%;
   aspect-ratio: 1024 / 720;
-  max-height: calc(100vh - var(--header-h));
+  border-radius: var(--radius);
+  box-shadow: 0 1.2rem 3rem rgba(38,38,34,0.12);
   background: #dbe5e6;
   overflow: hidden;
   cursor: default;
@@ -226,23 +227,23 @@ em { font-style: normal; }
 .demo-scene, .demo-smoke { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .demo-smoke { pointer-events: none; }
 .demo-panel {
-  position: absolute; left: 0; top: 0; bottom: 0; width: 25%; z-index: 2;
+  position: absolute; left: 0; top: 0; bottom: 0; width: 26%; z-index: 2;
   display: flex; flex-direction: column;
-  padding: 3rem 2.2rem 2.6rem 3rem;
+  padding: 2.4rem 1.3rem 2.2rem 1.9rem;
   background: rgba(250,248,241,0.62);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   border-right: 1px solid rgba(38,38,34,0.08);
   pointer-events: none; color: var(--ink);
 }
-.demo-panel__title { margin: 0; font-size: 1.9rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
-.demo-panel__desc { margin: 1.1rem 0 0; font-size: 0.95rem; line-height: 1.6; color: var(--body); }
+.demo-panel__title { margin: 0; font-size: 1.45rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+.demo-panel__desc { margin: 1.1rem 0 0; font-size: 0.8rem; line-height: 1.6; color: var(--body); }
 .demo-panel__gauge { margin-top: auto; margin-bottom: auto; padding-top: 2rem; }
 .demo-panel__label { margin: 0 0 0.6rem; font-size: 0.8rem; letter-spacing: 0.08em; color: var(--muted); }
 .demo-gauge { display: block; width: 100%; aspect-ratio: 1 / 0.7; }
 .demo-panel__status { margin: 0.7rem 0 0; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.95rem; font-weight: 700; }
 .demo-panel__status i { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--dot, #ebeae6); border: 1px solid rgba(38,38,34,0.4); }
 .demo-vent {
-  position: absolute; right: 2.2rem; bottom: 2rem; z-index: 3;
+  position: absolute; right: 1.4rem; bottom: 1.3rem; z-index: 3;
   display: inline-flex; align-items: center; gap: 0.6rem;
   padding: 0.85rem 1.5rem; border: 0; border-radius: 999px; cursor: pointer;
   background: var(--ink); color: #fff; font: inherit; font-size: 1rem; font-weight: 700;
@@ -663,4 +664,4 @@ em { font-style: normal; }
 
 /* 제품 옵션 + 제품 소개 합침 */
 
-.demo-section { background: var(--paper); }
+.demo-section { background: var(--paper); padding: 5rem 0 6rem; }

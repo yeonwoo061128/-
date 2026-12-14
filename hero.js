@@ -56,6 +56,7 @@
 
   // ---------- 회전 (정면 기준 ±75°) ----------
   const MAXYAW = 75 * Math.PI / 180;
+  const MOUSE_RANGE = 34 * Math.PI / 180;     // 마우스로 움직이는 범위(좌우 끝 기준)
   const FRONT = window.HERO_FRONT_YAW || 0;   // 모델의 정면 yaw 보정
   let yawOff = 0, pitch = -0.08, yawTarget = 0;
   const clampYaw = (v) => Math.max(-MAXYAW, Math.min(MAXYAW, v));
@@ -140,12 +141,14 @@
     // 그림자
     ctx.fillStyle = "rgba(60,80,76,.12)";
     ctx.beginPath(); ctx.ellipse(cx, H * 0.88, S * RADIUS * 0.55, S * RADIUS * 0.06, 0, 0, 7); ctx.fill();
-    // 은은한 후광
-    if (glowAmt > 0.02) {
-      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, S * RADIUS * 1.5);
-      g.addColorStop(0, css(glowCol, 0.38 * glowAmt)); g.addColorStop(1, css(glowCol, 0));
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    }
+    // 조명처럼 빛나는 오브제: 방을 살짝 어둡게 해 빛이 보이게 하고, 오브제 주변에 후광
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 700);
+    ctx.fillStyle = "rgba(48,66,66,0.16)"; ctx.fillRect(0, 0, W, H);
+    const gr = S * RADIUS * (1.9 + 0.12 * pulse);
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, gr);
+    const ga = 0.75 + 0.2 * pulse;
+    g.addColorStop(0, css(glowCol, ga)); g.addColorStop(0.35, css(glowCol, ga * 0.5)); g.addColorStop(1, css(glowCol, 0));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const list = tris.map((t) => {
       const q = t.P.map(rot);
       const nx = t.n[0] * cy_ + t.n[2] * sy_, nz1 = -t.n[0] * sy_ + t.n[2] * cy_;
@@ -164,6 +167,11 @@
       ctx.fillStyle = css(col); ctx.fill();
       ctx.strokeStyle = css(col.map((v) => v * 0.7), 0.35); ctx.stroke();
     });
+    // 발광 번짐
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    const bl = ctx.createRadialGradient(cx, cy, 0, cx, cy, S * RADIUS * 1.1);
+    bl.addColorStop(0, css(glowCol, 0.14 + 0.06 * pulse)); bl.addColorStop(1, css(glowCol, 0));
+    ctx.fillStyle = bl; ctx.fillRect(0, 0, W, H); ctx.restore();
   }
 
   // ---------- 계기판 ----------
@@ -213,9 +221,9 @@
 
   // ---------- 연기 (참고 코드: 회색 방사형 그라디언트 + 세로로 늘어난 입자, 위로 흔들리며 상승) ----------
   const puffs = [];
-  function spawnSmoke(x, y) {
+  function spawnSmoke(x, y, n) {
     const k = Math.max(0.7, W / 1440);
-    for (let j = 0; j < 30; j++) {
+    for (let j = 0; j < (n || 30); j++) {
       const ang = Math.random() * Math.PI * 2, burst = (1.5 + Math.random() * 3.2) * k;
       puffs.push({
         x: x + (Math.random() - 0.5) * 30 * k, y: y + (Math.random() - 0.5) * 20 * k,
@@ -264,10 +272,24 @@
     level = Math.min(100, level + 9);
     lastClick = performance.now();
   });
+  let lastDrag = null;
+  card.addEventListener("pointerup", () => { lastDrag = null; });
+  card.addEventListener("pointercancel", () => { lastDrag = null; });
+  card.addEventListener("pointerleave", () => { lastDrag = null; });
   card.addEventListener("pointermove", (e) => {
+    if (e.buttons & 1) {                                   // 드래그하는 동안 지나간 자리마다 연기
+      const [x, y] = local(e);
+      if (!lastDrag) lastDrag = [x, y];
+      if (Math.hypot(x - lastDrag[0], y - lastDrag[1]) > Math.max(28, W * 0.022)) {
+        spawnSmoke(x, y, 9);
+        level = Math.min(100, level + 2.5);
+        lastClick = performance.now();
+        lastDrag = [x, y];
+      }
+    }
     const r = card.getBoundingClientRect();
     const k = (e.clientX - r.left) / r.width * 2 - 1;      // -1(왼쪽 끝) ~ 1(오른쪽 끝)
-    yawTarget = clampYaw(k * MAXYAW);
+    yawTarget = clampYaw(k * MOUSE_RANGE);
   });
 
   // ---------- 루프 ----------

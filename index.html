@@ -54,11 +54,17 @@
         <div class="hero-card" id="heroCard">
           <h1 class="sr-only">SAFORM — 우리 집 공기 수호자</h1>
           <canvas id="heroScene" class="hero-scene" aria-label="벌 오브제 3D (좌우로 드래그해 돌려보세요)"></canvas>
-          <canvas id="heroGauge" class="hero-gauge" aria-label="유해공기 게이지"></canvas>
-          <div class="hero-msg">
-            <p class="hero-msg__main">눈에 보이지 않는 유해공기,<br />빛으로 가장 먼저 알려드려요</p>
-          </div>
+          <aside class="hero-panel">
+            <h2 class="hero-panel__title">유해공기 감지 오브제</h2>
+            <p class="hero-panel__desc">평소엔 감각적인 조명으로,<br />위험할 땐 가장 먼저 빛으로 알려줘요</p>
+            <div class="hero-panel__gauge">
+              <p class="hero-panel__label">유해공기 게이지</p>
+              <canvas id="heroGauge" class="hero-gauge" aria-label="유해공기 게이지"></canvas>
+              <p class="hero-panel__status"><i></i><span id="heroStatus">쾌적해요</span></p>
+            </div>
+          </aside>
           <canvas id="heroSmoke" class="hero-smoke" aria-hidden="true"></canvas>
+          <button type="button" class="hero-vent" id="heroVent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8a2.5 2.5 0 1 1-2.5 2.5"/></svg>환기하기</button>
         </div>
       </section>
 

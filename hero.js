@@ -131,8 +131,8 @@
   function drawBee(ctx, glowCol, glowAmt, tintAmt) {
     const yaw = FRONT + yawOff;
     const cy_ = Math.cos(yaw), sy_ = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    const D = 7, S = Math.min(W * 0.62, H) * 0.5 / (RADIUS * 0.8) * 0.92;
-    const cx = W * 0.42, cy = H * 0.5;
+    const D = 7, S = Math.min(W * 0.55, H) * 0.5 / (RADIUS * 0.8) * 0.92;
+    const cx = W * 0.62, cy = H * 0.5;
     const rot = (p) => {
       const x = p[0] - C[0], y = p[1] - C[1], z = p[2] - C[2];
       const x1 = x * cy_ + z * sy_, z1 = -x * sy_ + z * cy_;
@@ -174,50 +174,46 @@
     ctx.fillStyle = bl; ctx.fillRect(0, 0, W, H); ctx.restore();
   }
 
-  // ---------- 계기판 ----------
+  // ---------- 계기판 (배경 없이 게이지바만) ----------
   function drawGauge(v, col) {
     const ctx = gctx, w = gc.width / dpr, h = gc.height / dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    // 패널
-    ctx.fillStyle = "rgba(38,38,34,.94)";
-    rr(ctx, 0, 0, w, h, w * 0.09); ctx.fill();
-    const cx = w / 2, cy = h * 0.58, R = w * 0.4, lw = w * 0.075;
+    const INK = "38,38,34";
+    const cx = w / 2, cy = h * 0.62, R = w * 0.42, lw = w * 0.06;
     const ang = (val) => Math.PI + (val / 100) * Math.PI;
-    // 트랙
     ctx.lineCap = "round";
-    ctx.strokeStyle = "rgba(255,255,255,.14)"; ctx.lineWidth = lw;
+    ctx.strokeStyle = `rgba(${INK},.11)`; ctx.lineWidth = lw;
     ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI, 2 * Math.PI); ctx.stroke();
-    // 채워진 호
     if (v > 0.5) {
+      ctx.strokeStyle = `rgba(${INK},.42)`; ctx.lineWidth = lw + 3;           // 흰색일 때도 보이도록 얇은 윤곽
+      ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI, ang(v)); ctx.stroke();
       ctx.strokeStyle = css(col); ctx.lineWidth = lw;
       ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI, ang(v)); ctx.stroke();
     }
-    // 눈금 (점선)
     for (let i = 0; i <= 20; i++) {
-      const a = ang(i * 5), big = i % 5 === 0, r1 = R - lw * 1.1, r2 = r1 - (big ? lw * 0.9 : lw * 0.45);
-      ctx.strokeStyle = big ? "rgba(255,255,255,.75)" : "rgba(255,255,255,.35)"; ctx.lineWidth = big ? 2 : 1.4; ctx.lineCap = "butt";
+      const a = ang(i * 5), big = i % 5 === 0, r1 = R - lw * 1.2, r2 = r1 - (big ? lw * 0.95 : lw * 0.45);
+      ctx.strokeStyle = `rgba(${INK},${big ? .6 : .28})`; ctx.lineWidth = big ? 1.8 : 1.2; ctx.lineCap = "butt";
       ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); ctx.stroke();
     }
-    // 숫자 라벨
-    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = `700 ${w * 0.058}px SoyoMaple, sans-serif`;
-    [25, 50, 75].forEach((n) => { const a = ang(n), r = R - lw * 3.1; ctx.fillText(String(n), cx + Math.cos(a) * r, cy + Math.sin(a) * r); });
+    ctx.fillStyle = `rgba(${INK},.7)`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `700 ${w * 0.05}px SoyoMaple, sans-serif`;
+    [25, 50, 75].forEach((n) => { const a = ang(n), r = R - lw * 3.2; ctx.fillText(String(n), cx + Math.cos(a) * r, cy + Math.sin(a) * r); });
     // 바늘
-    const na = ang(v), nl = R - lw * 1.4;
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(na);
-    ctx.fillStyle = css(col);
-    ctx.beginPath(); ctx.moveTo(nl, 0); ctx.lineTo(0, -w * 0.016); ctx.lineTo(-w * 0.07, 0); ctx.lineTo(0, w * 0.016); ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang(v));
+    const nl = R - lw * 1.6;
+    ctx.beginPath(); ctx.moveTo(nl, 0); ctx.lineTo(0, -w * 0.014); ctx.lineTo(-w * 0.05, 0); ctx.lineTo(0, w * 0.014); ctx.closePath();
+    ctx.fillStyle = css(col); ctx.fill(); ctx.strokeStyle = `rgba(${INK},.55)`; ctx.lineWidth = 1.2; ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = css(col); ctx.beginPath(); ctx.arc(cx, cy, w * 0.042, 0, 7); ctx.fill();
-    ctx.fillStyle = "#262622"; ctx.beginPath(); ctx.arc(cx, cy, w * 0.018, 0, 7); ctx.fill();
-    // 큰 수치
-    ctx.fillStyle = css(col); ctx.textBaseline = "alphabetic";
-    ctx.font = `800 ${w * 0.25}px SoyoMaple, sans-serif`;
-    ctx.fillText(String(Math.round(v)), cx, h * 0.92);
-    ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.font = `700 ${w * 0.05}px SoyoMaple, sans-serif`;
-    ctx.fillText("유해공기 게이지", cx, h * 0.1);
+    ctx.fillStyle = css(col); ctx.strokeStyle = `rgba(${INK},.55)`; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(cx, cy, w * 0.032, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = `rgb(${INK})`; ctx.beginPath(); ctx.arc(cx, cy, w * 0.012, 0, 7); ctx.fill();
+    // 수치 + 상태
+    ctx.textBaseline = "alphabetic"; ctx.fillStyle = `rgb(${INK})`;
+    ctx.font = `800 ${w * 0.2}px SoyoMaple, sans-serif`;
+    ctx.fillText(String(Math.round(v)), cx, h * 0.97);
   }
+  function statusText(v) { return v < T1 ? "쾌적해요" : v < T2 ? "주의가 필요해요" : "위험해요! 환기하세요"; }
 
   // ---------- 연기 (참고 코드: 회색 방사형 그라디언트 + 세로로 늘어난 입자, 위로 흔들리며 상승) ----------
   const puffs = [];
@@ -229,7 +225,7 @@
         x: x + (Math.random() - 0.5) * 30 * k, y: y + (Math.random() - 0.5) * 20 * k,
         vx: Math.cos(ang) * burst, vy: Math.sin(ang) * burst * 0.55,
         size: (22 + Math.random() * 40) * k, grow: (0.05 + Math.random() * 0.07) * k,
-        speed: (0.35 + Math.random() * 0.8) * k, alpha: 0.12 + Math.random() * 0.14,
+        speed: (0.35 + Math.random() * 0.8) * k, alpha: 0.07 + Math.random() * 0.09,
         phase: Math.random() * Math.PI * 2, t: -Math.random() * 0.15, dur: 2.4 + Math.random() * 1.6
       });
     }
@@ -254,9 +250,9 @@
       ctx.translate(p.x, p.y);
       ctx.scale(1.1, 1.8);
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, p.size);
-      g.addColorStop(0, `rgba(205,205,205,${al})`);
-      g.addColorStop(0.5, `rgba(170,170,170,${al * 0.5})`);
-      g.addColorStop(1, "rgba(150,150,150,0)");
+      g.addColorStop(0, `rgba(214,190,158,${al})`);
+      g.addColorStop(0.5, `rgba(190,160,124,${al * 0.5})`);
+      g.addColorStop(1, "rgba(170,140,106,0)");
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(0, 0, p.size, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
@@ -292,6 +288,13 @@
     yawTarget = clampYaw(k * MOUSE_RANGE);
   });
 
+  const statEl = document.getElementById("heroStatus");
+  const vent = document.getElementById("heroVent");
+  if (vent) {
+    vent.addEventListener("pointerdown", (e) => e.stopPropagation());
+    vent.addEventListener("pointermove", (e) => e.stopPropagation());
+    vent.addEventListener("click", () => { level = 0; lastClick = 0; });
+  }
   // ---------- 루프 ----------
   let prev = performance.now(), visible = true;
   if (window.IntersectionObserver) new IntersectionObserver((en) => { visible = en[0].isIntersecting; }).observe(card);
@@ -305,13 +308,15 @@
     const col = smoothColor(shown);
     const glowAmt = Math.min(1, 0.15 + shown / 60);
     sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawRoom(sctx, W, H, yawOff / MAXYAW);
+    sctx.fillStyle = "#faf8f1"; sctx.fillRect(0, 0, W, H);
+    sctx.globalAlpha = 0.5; drawRoom(sctx, W, H, yawOff / MAXYAW); sctx.globalAlpha = 1;
     // 쌓인 연기 안개: 게이지가 높을수록 장면이 뿌옇고 따뜻하게
     drawBee(sctx, col, glowAmt, Math.min(1, shown / 10) * 0.9);
     const haze = Math.min(0.55, shown / 100 * 0.6);
     if (haze > 0.01) { sctx.fillStyle = `rgba(245,245,240,${haze * 0.55})`; sctx.fillRect(0, 0, W, H); }
     if (shown >= T2) { sctx.fillStyle = `rgba(245,42,31,${Math.min(0.12, (shown - T2) / 25 * 0.12)})`; sctx.fillRect(0, 0, W, H); }
     drawGauge(shown, col);
+    if (statEl) { const t = statusText(shown); if (statEl.textContent !== t) statEl.textContent = t; statEl.parentNode.style.setProperty("--dot", css(col)); }
     drawSmoke(dt);
   }
   requestAnimationFrame(frame);

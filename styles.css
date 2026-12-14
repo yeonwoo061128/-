@@ -177,9 +177,31 @@ em { font-style: normal; }
 }
 .hero-scene, .hero-smoke { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hero-smoke { pointer-events: none; }
-.hero-msg { position: absolute; left: 5.9rem; top: 2.2rem; pointer-events: none; color: var(--ink); z-index: 2; }
-.hero-msg__main { margin: 0; font-size: 2.1rem; font-weight: 700; line-height: 1.35; letter-spacing: -0.01em; }
-.hero-gauge { position: absolute; right: 5.5%; top: 50%; width: 27%; aspect-ratio: 1 / 1.05; transform: translateY(-50%); pointer-events: none; }
+.hero-panel {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 25%; z-index: 2;
+  display: flex; flex-direction: column;
+  padding: 3rem 2.2rem 2.6rem 3rem;
+  background: rgba(250,248,241,0.62);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-right: 1px solid rgba(38,38,34,0.08);
+  pointer-events: none; color: var(--ink);
+}
+.hero-panel__title { margin: 0; font-size: 1.9rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+.hero-panel__desc { margin: 1.1rem 0 0; font-size: 0.95rem; line-height: 1.6; color: var(--body); }
+.hero-panel__gauge { margin-top: auto; margin-bottom: auto; padding-top: 2rem; }
+.hero-panel__label { margin: 0 0 0.6rem; font-size: 0.8rem; letter-spacing: 0.08em; color: var(--muted); }
+.hero-gauge { display: block; width: 100%; aspect-ratio: 1 / 0.7; }
+.hero-panel__status { margin: 0.7rem 0 0; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.95rem; font-weight: 700; }
+.hero-panel__status i { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--dot, #ebeae6); border: 1px solid rgba(38,38,34,0.4); }
+.hero-vent {
+  position: absolute; right: 2.2rem; bottom: 2rem; z-index: 3;
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  padding: 0.85rem 1.5rem; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--ink); color: #fff; font: inherit; font-size: 1rem; font-weight: 700;
+  transition: transform .2s ease, background .2s ease;
+}
+.hero-vent svg { width: 1.3rem; height: 1.3rem; }
+.hero-vent:hover { transform: translateY(-2px); background: #3a3a34; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .pill--white { background: #fff; color: var(--ink); }
 .pill--white .pill-arrow { background: var(--ink); }

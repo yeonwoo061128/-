@@ -25,19 +25,26 @@
     $("pickNote").textContent = d.note;
     $("pickTags").innerHTML = d.tags.map((t) => "<li>" + t + "</li>").join("");
   }
+  function renderSides(key) {
+    const k = KEYS.indexOf(key);
+    const imgOf = (kk) => { const a = (typeof DESIGN_ASSETS !== "undefined" && DESIGN_ASSETS[kk]) || {}; return (a.img && a.img.normal) || ("assets/obj-" + kk + "-normal.png"); };
+    $("pickSideL").src = imgOf(KEYS[(k + 2) % 3]);     // 선택 안 된 오브제는 좌우에 어둡게
+    $("pickSideR").src = imgOf(KEYS[(k + 1) % 3]);
+  }
+  const wrap = $("pickWrap");
   const selectedKey = () => (typeof currentDesign !== "undefined" ? currentDesign : "bee");
   let shownKey = null;
   function setStage(key, hot) {
     if (key !== shownKey) {
-      stage.classList.add("is-swap");
-      setTimeout(() => { render(key); stage.classList.remove("is-swap"); }, 110);
+      stage.classList.add("is-swap"); wrap.classList.add("is-swap");
+      setTimeout(() => { render(key); renderSides(key); stage.classList.remove("is-swap"); wrap.classList.remove("is-swap"); }, 110);
       shownKey = key;
     }
     stage.classList.toggle("is-hot", hot);
   }
   function markSelected() {}   // 클릭 선택은 사용하지 않음
   function rest() { setStage(selectedKey(), false); markSelected(); }
-  render(selectedKey()); shownKey = selectedKey(); markSelected();
+  render(selectedKey()); renderSides(selectedKey()); shownKey = selectedKey(); markSelected();
 
   // 독 확대 · 물결 모션: 아이콘 하나하나가 마우스와의 거리에 따라 따로 올라옴
   function moveDock(clientX) {

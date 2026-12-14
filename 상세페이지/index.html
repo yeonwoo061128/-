@@ -159,16 +159,20 @@
           </div>
 
           <!-- 오브제 선택 스테이지: 아이콘에 호버하면 크게, 평소엔 살짝 어둡고 작게 -->
-          <div class="pick-stage" id="pickStage" aria-label="오브제 미리보기">
-            <div class="pick-img" id="pickImg"><img id="pickImgEl" src="assets/obj-bee-normal.png" alt="허니비 (벌) 오브제" /></div>
-            <div class="pick-info">
-              <span class="pick-eyebrow" id="pickEyebrow">DESIGN 01</span>
-              <h3 class="pick-name"><span id="pickName">허니비</span><small id="pickSub">벌</small></h3>
-              <p class="pick-price"><b id="pickPrice">129,000원</b><s id="pickOrigin">149,000원</s></p>
-              <p class="pick-note" id="pickNote"></p>
-              <ul class="pick-tags" id="pickTags"></ul>
-              
+          <div class="pick-wrap" id="pickWrap">
+            <img class="pick-side pick-side--l" id="pickSideL" src="assets/obj-moth-normal.png" alt="" aria-hidden="true" />
+            <div class="pick-stage" id="pickStage" aria-label="오브제 미리보기">
+              <div class="pick-img" id="pickImg"><img id="pickImgEl" src="assets/obj-bee-normal.png" alt="허니비 (벌) 오브제" /></div>
+              <div class="pick-info">
+                <span class="pick-eyebrow" id="pickEyebrow">DESIGN 01</span>
+                <h3 class="pick-name"><span id="pickName">허니비</span><small id="pickSub">벌</small></h3>
+                <p class="pick-price"><b id="pickPrice">129,000원</b><s id="pickOrigin">149,000원</s></p>
+                <p class="pick-note" id="pickNote"></p>
+                <ul class="pick-tags" id="pickTags"></ul>
+                
+              </div>
             </div>
+            <img class="pick-side pick-side--r" id="pickSideR" src="assets/obj-termite-normal.png" alt="" aria-hidden="true" />
           </div>
           <nav class="dock" id="dock" aria-label="오브제 미리보기">
             <button type="button" class="dock-item" data-i="0" aria-label="벌 미리보기">✿</button>

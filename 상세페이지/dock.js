@@ -46,10 +46,12 @@
       el.classList.toggle("is-active", e > 0.98);
     });
   }
-  function tick() {
+  let lastT = 0, onSettle = null;
+  function tick(t) {
+    const dt = Math.min(0.05, lastT ? (t - lastT) / 1000 : 0.016); lastT = t;
     const d = ringTarget - ringRot;
-    if (Math.abs(d) < 0.001) { ringRot = ringTarget; paint(); ringRaf = 0; return; }
-    ringRot += d * 0.085;
+    if (Math.abs(d) < 0.002) { ringRot = ringTarget; paint(); ringRaf = 0; lastT = 0; if (onSettle) onSettle(); return; }
+    ringRot += d * (1 - Math.exp(-dt * 2.6));   // 프레임과 무관한 느긋한 감속
     paint();
     ringRaf = requestAnimationFrame(tick);
   }
@@ -70,7 +72,8 @@
     if (key !== shownKey) {
       stage.classList.add("is-swap"); wrap.classList.add("is-swap");
       layout(key);
-      setTimeout(() => { render(key); stage.classList.remove("is-swap"); wrap.classList.remove("is-swap"); }, 110);
+      // 오브제가 도는 동안 텍스트는 페이드 아웃, 멈추면 새 텍스트로 페이드 인
+      onSettle = () => { render(shownKey); stage.classList.remove("is-swap"); wrap.classList.remove("is-swap"); onSettle = null; };
       shownKey = key;
     }
     stage.classList.toggle("is-hot", hot);

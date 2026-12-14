@@ -713,7 +713,7 @@ em { font-style: normal; }
 .pick-stage.is-hot { transform: scale(1); filter: none; }
 .pick-img { display: grid; place-items: center; position: relative; }
 .pick-img::after { content: ""; position: absolute; right: 0; top: 14%; bottom: 14%; width: 1px; background: rgba(38,38,34,0.16); }
-.pick-info { padding: 2.2rem 1rem 2rem 3rem; display: flex; flex-direction: column; justify-content: center; gap: 0.7rem; transition: opacity .12s ease; }
+.pick-info { padding: 2.2rem 1rem 2rem 3rem; display: flex; flex-direction: column; justify-content: center; gap: 0.7rem; transition: opacity .45s ease; }
 .pick-stage.is-swap .pick-info { opacity: 0; }
 .pick-eyebrow { font-size: 0.75rem; letter-spacing: 0.18em; color: var(--muted); font-weight: 700; }
 .pick-name { margin: 0; font-size: 3.2rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }

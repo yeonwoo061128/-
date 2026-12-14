@@ -550,7 +550,6 @@ document.querySelectorAll(".obj3d").forEach((box) => {
   if (!canvas || !window.GAS_OBJ_TEXT) return;
   const ctx = canvas.getContext("2d");
   const MAT = { rubber: [150, 152, 146], black: [58, 58, 56], dark: [86, 86, 84], button: [172, 172, 168], grill: [48, 48, 46], lcd: [176, 186, 170] };
-  const BIAS = { rubber: -2, dark: 0, black: 1.5, grill: 6, button: 8, lcd: 9 };   // 맞닿은 면끼리 겹쳐 보이지 않게 그리는 순서 보정
   const V = [], tris = []; let mat = "rubber";
   window.GAS_OBJ_TEXT.split("\n").forEach((line) => {
     const p = line.trim().split(/\s+/);
@@ -558,7 +557,7 @@ document.querySelectorAll(".obj3d").forEach((box) => {
     else if (p[0] === "usemtl") mat = p[1];
     else if (p[0] === "f") {
       const ix = p.slice(1).map((s) => parseInt(s, 10) - 1);
-      for (let k = 1; k < ix.length - 1; k++) tris.push({ i: [ix[0], ix[k], ix[k + 1]], c: MAT[mat] || MAT.rubber, bias: BIAS[mat] || 0 });
+      for (let k = 1; k < ix.length - 1; k++) tris.push({ i: [ix[0], ix[k], ix[k + 1]], c: MAT[mat] || MAT.rubber, m: mat });
     }
   });
   tris.forEach((t) => {
@@ -570,7 +569,9 @@ document.querySelectorAll(".obj3d").forEach((box) => {
   const C = [0, 1, 2].map((k) => (Math.min(...V.map((v) => v[k])) + Math.max(...V.map((v) => v[k]))) / 2);
   const H = Math.max(...V.map((v) => v[1])) - Math.min(...V.map((v) => v[1]));
 
-  let W = 0, Hh = 0, dpr = 1, yaw = 0, pitch = -0.06, mx = 0, drag = null, t0 = performance.now(), userYaw = 0, visible = true;
+  const ORDER = { rubber: 0, dark: 1, black: 2, grill: 3, lcd: 4, button: 5 };   // 같은 재질끼리 먼저, 앞쪽 부품은 위에 그려서 깨짐 없이
+  let W = 0, Hh = 0, dpr = 1, visible = true;
+  const t0 = performance.now();
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = canvas.clientWidth; Hh = canvas.clientHeight;
@@ -580,46 +581,45 @@ document.querySelectorAll(".obj3d").forEach((box) => {
   resize();
   if ("IntersectionObserver" in window) new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(canvas);
 
+  // 우리 오브제와 같은 움직임: 7.5초 주기로 살짝 떠올랐다 내려오며 -22° ~ +14° 사이만 좌우로 기울어짐 (360° 회전 없음)
   function render(now) {
     requestAnimationFrame(render);
     if (!W || !visible) return;
-    const t = (now - t0) / 1000;
-    yaw = userYaw + Math.sin(t * 0.7) * 0.5 + mx * 0.4;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const ph = (((now - t0) / 7500) % 1), p = (1 - Math.cos(ph * Math.PI * 2)) / 2;   // 0→1→0 (ease-in-out)
+    const yaw = (-22 + 36 * p) * Math.PI / 180, pitch = (3 - 6 * p) * Math.PI / 180;
+    const lift = (0.8 - 1.8 * p) * rem;
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    const D = 420, S = (Hh * 0.9) / H;
+    const D = 420, S = (Hh * 0.82) / H, baseY = Hh * 0.46 + lift;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, Hh);
     const P = V.map((v) => {
       const x = v[0] - C[0], y = v[1] - C[1], z = v[2] - C[2];
       const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
       const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, k = D / (D - z2);
-      return [W / 2 + x1 * k * S, Hh / 2 - y2 * k * S, z2];
+      return [W / 2 + x1 * k * S, baseY - y2 * k * S, z2];
     });
-    // 바닥 그림자
-    ctx.fillStyle = "rgba(38,38,34,0.12)";
-    ctx.beginPath(); ctx.ellipse(W / 2, Hh * 0.97, W * 0.2, Hh * 0.018, 0, 0, Math.PI * 2); ctx.fill();
-    const list = tris.map((tr) => {
+    // 바닥 그림자 (우리 오브제와 동일: 떠오르면 작고 옅어짐)
+    const sc = 1 - 0.22 * p, sg = ctx.createRadialGradient(W / 2, Hh * 0.95, 0, W / 2, Hh * 0.95, W * 0.3 * sc);
+    sg.addColorStop(0, `rgba(38,38,34,${0.22 * (1 - 0.4 * p)})`); sg.addColorStop(1, "rgba(38,38,34,0)");
+    ctx.save(); ctx.translate(0, Hh * 0.95); ctx.scale(1, 0.12); ctx.translate(0, -Hh * 0.95);
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(W / 2, Hh * 0.95, W * 0.3 * sc, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    const list = [];
+    tris.forEach((tr) => {
       const [a, b, c] = tr.i.map((i) => P[i]);
       const nx = tr.n[0] * cy + tr.n[2] * sy, nz = -tr.n[0] * sy + tr.n[2] * cy;
       const ny = tr.n[1] * cp - nz * sp, nz2 = tr.n[1] * sp + nz * cp;
-      return { tr, a, b, c, z: (a[2] + b[2] + c[2]) / 3 + tr.bias * (cy >= 0 ? 1 : -1), l: Math.abs(nx * -0.35 + ny * 0.5 + nz2 * 0.8) };
-    }).sort((p, q) => p.z - q.z);
-    ctx.lineJoin = "round"; ctx.lineWidth = 0.5;
+      if (nz2 <= 0.02) return;                       // 뒤를 향한 면은 그리지 않음
+      list.push({ tr, a, b, c, o: ORDER[tr.m] || 0, z: (a[2] + b[2] + c[2]) / 3, l: Math.abs(nx * -0.35 + ny * 0.5 + nz2 * 0.8) });
+    });
+    list.sort((p1, q) => p1.o - q.o || p1.z - q.z);
+    ctx.lineJoin = "round"; ctx.lineWidth = 0.6;
     list.forEach((o) => {
-      const s = 0.62 + 0.38 * Math.min(1, o.l), c = o.tr.c.map((v) => v * s | 0);
+      const s = o.tr.m === "lcd" ? 0.95 : 0.62 + 0.38 * Math.min(1, o.l), c = o.tr.c.map((v) => v * s | 0);
       ctx.beginPath(); ctx.moveTo(o.a[0], o.a[1]); ctx.lineTo(o.b[0], o.b[1]); ctx.lineTo(o.c[0], o.c[1]); ctx.closePath();
       ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; ctx.fill();
       ctx.strokeStyle = ctx.fillStyle; ctx.stroke();
     });
   }
   requestAnimationFrame(render);
-
-  canvas.addEventListener("pointermove", (e) => {
-    const r = canvas.getBoundingClientRect(); mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-    if (drag) { userYaw += (e.clientX - drag.x) * 0.012; drag.x = e.clientX; }
-  });
-  canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX }; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} canvas.style.cursor = "grabbing"; });
-  const up = () => { drag = null; canvas.style.cursor = "grab"; };
-  canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
-  canvas.addEventListener("pointerleave", () => { mx = 0; });
 })();

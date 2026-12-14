@@ -89,7 +89,6 @@ function playTokTok() {
 }
 
 const siteHeader = document.getElementById("siteHeader");
-const heroVideo = document.getElementById("heroVideo");
 
 // 스크롤 시 헤더 상태 전환
 function updateHeaderOnScroll() {
@@ -97,85 +96,6 @@ function updateHeaderOnScroll() {
 }
 window.addEventListener("scroll", updateHeaderOnScroll, { passive: true });
 updateHeaderOnScroll();
-
-// =========================================================
-// 1. 키비주얼 영상: 상시 사운드 재생 + 1회 재생 후 5초 정지 반복
-// =========================================================
-if (heroVideo) {
-  heroVideo.loop = false;
-  heroVideo.muted = false;
-
-  const tryPlayUnmuted = () => {
-    heroVideo.muted = false;
-    const playPromise = heroVideo.play();
-    if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => {
-        // 브라우저 정책으로 유음 자동재생이 차단된 경우 무음 시작 후 첫 상호작용 시 즉시 소리 켜기
-        heroVideo.muted = true;
-        heroVideo.play().catch(() => {});
-        const enableSoundOnce = () => {
-          heroVideo.muted = false;
-          if (heroVideo.paused) heroVideo.play().catch(() => {});
-        };
-        window.addEventListener("pointerdown", enableSoundOnce, { once: true });
-        window.addEventListener("keydown", enableSoundOnce, { once: true });
-      });
-    }
-  };
-
-  tryPlayUnmuted();
-
-  // 한 번 재생 후 멈춤 → 영상을 클릭하면 처음부터 다시 재생
-  const heroCard = document.getElementById("heroCard");
-  heroVideo.addEventListener("ended", () => {
-    if (heroCard) heroCard.classList.add("is-ended");
-  });
-  heroVideo.addEventListener("play", () => {
-    if (heroCard) heroCard.classList.remove("is-ended");
-  });
-  // 영상이 화면에서 완전히 벗어나면 소리를 빠르게 페이드 아웃, 다시 보이면 페이드 인
-  let fadeRaf = 0;
-  function fadeVolume(target, ms) {
-    cancelAnimationFrame(fadeRaf);
-    const from = heroVideo.volume;
-    const t0 = performance.now();
-    const step = (now) => {
-      const k = Math.min(1, (now - t0) / ms);
-      heroVideo.volume = Math.max(0, Math.min(1, from + (target - from) * k));
-      if (k < 1) fadeRaf = requestAnimationFrame(step);
-    };
-    fadeRaf = requestAnimationFrame(step);
-  }
-  if (heroCard && window.IntersectionObserver) {
-    new IntersectionObserver((entries) => {
-      fadeVolume(entries[0].isIntersecting ? 1 : 0, entries[0].isIntersecting ? 400 : 450);
-    }, { threshold: 0 }).observe(heroCard);
-  }
-  const replayBtn = document.getElementById("heroReplayBtn");
-  if (replayBtn) {
-    replayBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      heroVideo.currentTime = 0;
-      heroVideo.muted = false;
-      heroVideo.play().catch(() => {
-        heroVideo.muted = true;
-        heroVideo.play().catch(() => {});
-      });
-    });
-  }
-  if (heroCard) {
-    heroCard.addEventListener("click", (e) => {
-      if (e.target.closest(".hero-cta, .hero-replay-btn")) return;
-      if (!heroVideo.ended && !heroVideo.paused) return;
-      heroVideo.currentTime = 0;
-      heroVideo.muted = false;
-      heroVideo.play().catch(() => {
-        heroVideo.muted = true;
-        heroVideo.play().catch(() => {});
-      });
-    });
-  }
-}
 
 // =========================================================
 // 2. 제품 2가지 탭 전환 (가스경보기 & 가스감지기 SET / 개별구매)
@@ -687,21 +607,7 @@ if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").m
   }, true);
 })();
 
-// 영상 위 "자세히 알아보기" 버튼: 마우스가 다가오면 살짝 흔들림
-(function initCtaSway() {
-  const card = document.getElementById("heroCard");
-  const cta = card && card.querySelector(".hero-cta");
-  if (!cta) return;
-  card.addEventListener("mousemove", (e) => {
-    if (cta.classList.contains("is-wiggle")) return;
-    const r = cta.getBoundingClientRect();
-    const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
-    if (d < r.width * 1.1) {
-      cta.classList.add("is-wiggle");
-      cta.addEventListener("animationend", () => cta.classList.remove("is-wiggle"), { once: true });
-    }
-  });
-})();
+
 
 // =========================================================
 // 제품 카드: '담기' 버튼 → 장바구니 (cart.js)

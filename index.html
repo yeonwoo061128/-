@@ -313,7 +313,12 @@
             <div class="demo-panel__gauge">
               <p class="demo-panel__label">유해공기 게이지</p>
               <canvas id="demoGauge" class="demo-gauge" aria-label="유해공기 게이지"></canvas>
-              <p class="demo-panel__status"><i></i><span id="demoStatus">쾌적해요</span></p>
+              <ul class="demo-legend" id="demoLegend">
+                <li class="is-on"><i style="background:#ebeae6"></i><b>0~40</b><span>공기가 좋아요</span></li>
+                <li><i style="background:#fbe28a"></i><b>40~60</b><span>조금 답답해요</span></li>
+                <li><i style="background:#f3c24f"></i><b>60~75</b><span>공기가 탁해요</span></li>
+                <li><i style="background:#f52a1f"></i><b>75~100</b><span>위험해요, 환기하세요</span></li>
+              </ul>
             </div>
           </aside>
           <canvas id="demoSmoke" class="demo-smoke" aria-hidden="true"></canvas>

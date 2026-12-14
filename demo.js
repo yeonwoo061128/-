@@ -212,7 +212,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     const INK = "38,38,34";
-    const cx = w / 2, cy = h * 0.62, R = w * 0.42, lw = w * 0.06;
+    const cx = w / 2, cy = h * 0.66, R = w * 0.37, lw = w * 0.06;
     const ang = (val) => Math.PI + (val / 100) * Math.PI;
     ctx.lineCap = "round";
     ctx.strokeStyle = `rgba(${INK},.11)`; ctx.lineWidth = lw;
@@ -243,7 +243,7 @@
     // 수치 + 상태
     ctx.textBaseline = "alphabetic"; ctx.fillStyle = `rgb(${INK})`;
     ctx.font = `800 ${w * 0.2}px SoyoMaple, sans-serif`;
-    ctx.fillText(String(Math.round(v)), cx, h * 0.97);
+    ctx.fillText(String(Math.round(v)), cx, h * 0.96);
   }
   function statusText(v) { return v < T1 ? "쾌적해요" : v < T2 ? "주의가 필요해요" : "위험해요! 환기하세요"; }
 
@@ -308,9 +308,9 @@
       ctx.translate(p.x, p.y);
       ctx.scale(1.1, 1.8);
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, p.size);
-      g.addColorStop(0, `rgba(206,196,184,${al})`);
-      g.addColorStop(0.5, `rgba(186,176,164,${al * 0.5})`);
-      g.addColorStop(1, "rgba(165,155,145,0)");
+      g.addColorStop(0, `rgba(200,199,196,${al})`);
+      g.addColorStop(0.5, `rgba(176,175,172,${al * 0.5})`);
+      g.addColorStop(1, "rgba(160,159,157,0)");
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(0, 0, p.size, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
@@ -353,6 +353,13 @@
     vent.addEventListener("pointermove", (e) => e.stopPropagation());
     vent.addEventListener("click", () => { ventTimer = 2.6; lastClick = 0; });
   }
+  const legend = Array.from(document.querySelectorAll("#demoLegend li"));
+  let legendOn = -1;
+  function updateLegend(v) {
+    const i = v < 40 ? 0 : v < 60 ? 1 : v < 75 ? 2 : 3;
+    if (i === legendOn) return; legendOn = i;
+    legend.forEach((li, k) => li.classList.toggle("is-on", k === i));
+  }
   // ---------- 루프 ----------
   let prev = performance.now(), visible = true;
   if (window.IntersectionObserver) new IntersectionObserver((en) => { visible = en[0].isIntersecting; }).observe(card);
@@ -366,7 +373,7 @@
     shown += (level - shown) * Math.min(1, dt * 5);
     yawOff += (yawTarget - yawOff) * Math.min(1, dt * 10);
     const col = smoothColor(shown);
-    const glowAmt = Math.min(1, 0.15 + shown / 60);
+    const glowAmt = 0.5;                       // 클릭해도 밝기가 변하지 않도록 고정
     sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     sctx.fillStyle = "#faf8f1"; sctx.fillRect(0, 0, W, H);
     sctx.globalAlpha = 0.88; drawRoom(sctx, W, H, yawOff / MAXYAW); sctx.globalAlpha = 1;
@@ -382,10 +389,9 @@
       }
     }
     drawBee(sctx, col, glowAmt, Math.min(1, shown / 10) * 0.9);
-    const haze = Math.min(0.55, shown / 100 * 0.6);
-    if (haze > 0.01) { sctx.fillStyle = `rgba(245,245,240,${haze * 0.55})`; sctx.fillRect(0, 0, W, H); }
     if (shown >= T2) { sctx.fillStyle = `rgba(245,42,31,${Math.min(0.12, (shown - T2) / 25 * 0.12)})`; sctx.fillRect(0, 0, W, H); }
     drawGauge(shown, col);
+    updateLegend(shown);
     if (statEl) { const t = statusText(shown); if (statEl.textContent !== t) statEl.textContent = t; statEl.parentNode.style.setProperty("--dot", css(col)); }
     drawSmoke(dt);
   }

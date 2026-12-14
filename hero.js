@@ -73,18 +73,41 @@
   resize();
 
   // ---------- 배경: 채도 낮은 가정집 (1점 투시) ----------
+  let ventOpen = 0, ventTimer = 0;
+  function drawWindow(ctx, x, y, w, h, o) {
+    // 바깥 풍경(하늘 + 언덕)
+    const sky = ctx.createLinearGradient(0, y, 0, y + h); sky.addColorStop(0, "#9fd3ea"); sky.addColorStop(1, "#d9efe0");
+    ctx.fillStyle = sky; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.beginPath(); ctx.ellipse(x + w * 0.3, y + h * 0.25, w * 0.16, h * 0.07, 0, 0, 7); ctx.ellipse(x + w * 0.42, y + h * 0.22, w * 0.1, h * 0.06, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#a9d49a"; ctx.beginPath(); ctx.ellipse(x + w * 0.3, y + h * 1.0, w * 0.6, h * 0.22, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#8cc48a"; ctx.beginPath(); ctx.ellipse(x + w * 0.85, y + h * 1.02, w * 0.5, h * 0.18, 0, 0, 7); ctx.fill();
+    // 문틀
+    const fr = Math.max(4, w * 0.035);
+    ctx.strokeStyle = "#f6f6f0"; ctx.lineWidth = fr; ctx.strokeRect(x - fr / 2, y - fr / 2, w + fr, h + fr);
+    // 양쪽 문짝: 닫힘(o=0)일 때 전체 폭의 절반씩, 열리면 가장자리로 접히며 좁아짐
+    const half = w / 2, k = Math.cos(o * 1.25), pw = Math.max(half * 0.12, half * k), sk = o * h * 0.07;
+    [-1, 1].forEach((side) => {
+      const hx = side < 0 ? x : x + w, ex = hx - side * -pw;          // 경첩 쪽 고정, 반대편이 경첩 쪽으로 이동
+      const fx2 = side < 0 ? x + pw : x + w - pw;
+      ctx.beginPath();
+      ctx.moveTo(hx, y); ctx.lineTo(fx2, y + sk); ctx.lineTo(fx2, y + h - sk); ctx.lineTo(hx, y + h); ctx.closePath();
+      ctx.fillStyle = `rgba(214,236,240,${0.55 - 0.3 * o})`; ctx.fill();
+      ctx.strokeStyle = "#f6f6f0"; ctx.lineWidth = fr * 0.8; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(hx, y + h * 0.5); ctx.lineTo(fx2, y + h * 0.5); ctx.stroke();
+    });
+  }
   function drawRoom(ctx, W, H, px) {
     // px: 시점 이동(-1~1) → 약한 시차
     const vx = W * (0.5 + px * 0.03), vy = H * 0.5;
     const bw = W * 0.5, bh = H * 0.52;                 // 뒷벽 크기
     const L = vx - bw / 2, R = vx + bw / 2, T = vy - bh * 0.56, B = vy + bh * 0.44;
     const poly = (pts, fill) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
-    ctx.fillStyle = "#dbe5e6"; ctx.fillRect(0, 0, W, H);
-    poly([[0, 0], [W, 0], [R, T], [L, T]], "#e9efee");          // 천장
-    poly([[0, H], [W, H], [R, B], [L, B]], "#c7d3cc");          // 바닥
-    poly([[0, 0], [L, T], [L, B], [0, H]], "#d3dfdf");          // 왼쪽 벽
-    poly([[W, 0], [R, T], [R, B], [W, H]], "#d8e3e2");          // 오른쪽 벽
-    poly([[L, T], [R, T], [R, B], [L, B]], "#e4ebe6");          // 뒷벽
+    ctx.fillStyle = "#bcd6da"; ctx.fillRect(0, 0, W, H);
+    poly([[0, 0], [W, 0], [R, T], [L, T]], "#e3eee9");          // 천장
+    poly([[0, H], [W, H], [R, B], [L, B]], "#a9cbb2");          // 바닥
+    poly([[0, 0], [L, T], [L, B], [0, H]], "#a9cfd4");          // 왼쪽 벽
+    poly([[W, 0], [R, T], [R, B], [W, H]], "#b3d6d6");          // 오른쪽 벽
+    poly([[L, T], [R, T], [R, B], [L, B]], "#d3e6d0");          // 뒷벽
     // 바닥 판재 선
     ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1;
     for (let i = -6; i <= 6; i++) {
@@ -93,12 +116,8 @@
     }
     // 걸레받이
     poly([[L, B - bh * 0.035], [R, B - bh * 0.035], [R, B], [L, B]], "#f1f2ec");
-    // 창문(뒷벽 왼쪽)
-    const wx = L + bw * 0.1, wy = T + bh * 0.14, ww = bw * 0.26, wh = bh * 0.46;
-    poly([[wx - 5, wy - 5], [wx + ww + 5, wy - 5], [wx + ww + 5, wy + wh + 5], [wx - 5, wy + wh + 5]], "#f3f4ee");
-    const g = ctx.createLinearGradient(0, wy, 0, wy + wh); g.addColorStop(0, "#eef4f3"); g.addColorStop(1, "#d6e4e5");
-    ctx.fillStyle = g; ctx.fillRect(wx, wy, ww, wh);
-    ctx.fillStyle = "#f3f4ee"; ctx.fillRect(wx + ww / 2 - 2, wy, 4, wh); ctx.fillRect(wx, wy + wh * 0.5 - 2, ww, 4);
+    // 창문(뒷벽 왼쪽) — 환기하기를 누르면 양쪽 문이 열림
+    drawWindow(ctx, L + bw * 0.07, T + bh * 0.1, bw * 0.34, bh * 0.56, ventOpen);
     // 액자(뒷벽 오른쪽)
     const fx = L + bw * 0.68, fy = T + bh * 0.16, fw = bw * 0.2, fh = bh * 0.3;
     poly([[fx, fy], [fx + fw, fy], [fx + fw, fy + fh], [fx, fy + fh]], "#f3f4ee");
@@ -106,21 +125,21 @@
     ctx.fillStyle = "#bccdd0"; ctx.beginPath(); ctx.arc(fx + fw * 0.5, fy + fh * 0.5, fw * 0.22, 0, 7); ctx.fill();
     // 소파(왼쪽 바닥)
     const sx = L - bw * 0.1, sy = B - bh * 0.02, sw = bw * 0.5, sh = bh * 0.32;
-    ctx.fillStyle = "#c3d0cf"; rr(ctx, sx, sy - sh, sw, sh, 14); ctx.fill();
-    ctx.fillStyle = "#cfdad8"; rr(ctx, sx - 10, sy - sh * 0.5, sw + 20, sh * 0.55, 12); ctx.fill();
-    ctx.fillStyle = "#d9e3dd"; rr(ctx, sx + sw * 0.08, sy - sh * 0.95, sw * 0.38, sh * 0.5, 10); ctx.fill();
+    ctx.fillStyle = "#8fbcc4"; rr(ctx, sx, sy - sh, sw, sh, 14); ctx.fill();
+    ctx.fillStyle = "#a3cbd0"; rr(ctx, sx - 10, sy - sh * 0.5, sw + 20, sh * 0.55, 12); ctx.fill();
+    ctx.fillStyle = "#c6dfc0"; rr(ctx, sx + sw * 0.08, sy - sh * 0.95, sw * 0.38, sh * 0.5, 10); ctx.fill();
     // 협탁 + 화분(오른쪽)
     const tx = R - bw * 0.02, ty = B - bh * 0.02;
-    ctx.fillStyle = "#d3dccf"; rr(ctx, tx, ty - bh * 0.2, bw * 0.16, bh * 0.2, 6); ctx.fill();
-    ctx.fillStyle = "#c9d6ab"; ctx.beginPath(); ctx.ellipse(tx + bw * 0.08, ty - bh * 0.3, bw * 0.05, bh * 0.1, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = "#bccdd0"; ctx.beginPath(); ctx.ellipse(tx + bw * 0.05, ty - bh * 0.27, bw * 0.03, bh * 0.07, -0.4, 0, 7); ctx.fill();
+    ctx.fillStyle = "#bcd5b0"; rr(ctx, tx, ty - bh * 0.2, bw * 0.16, bh * 0.2, 6); ctx.fill();
+    ctx.fillStyle = "#9fc27a"; ctx.beginPath(); ctx.ellipse(tx + bw * 0.08, ty - bh * 0.3, bw * 0.05, bh * 0.1, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#7fb3a6"; ctx.beginPath(); ctx.ellipse(tx + bw * 0.05, ty - bh * 0.27, bw * 0.03, bh * 0.07, -0.4, 0, 7); ctx.fill();
     ctx.fillStyle = "#e6e9e1"; rr(ctx, tx + bw * 0.045, ty - bh * 0.215, bw * 0.07, bh * 0.05, 5); ctx.fill();
     // 가장자리 연한 빛
     const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.95);
-    v.addColorStop(0, "rgba(250,248,241,0)"); v.addColorStop(1, "rgba(250,248,241,.28)");
+    v.addColorStop(0, "rgba(250,248,241,0)"); v.addColorStop(1, "rgba(250,248,241,.18)");
     ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
     // 뒷벽에 얇은 "존재감 연한" 안개막
-    ctx.fillStyle = "rgba(250,248,241,.18)"; ctx.fillRect(0, 0, W, H);
+    
   }
   function rr(ctx, x, y, w, h, r) {
     ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
@@ -229,6 +248,31 @@
   function statusText(v) { return v < T1 ? "쾌적해요" : v < T2 ? "주의가 필요해요" : "위험해요! 환기하세요"; }
 
   // ---------- 연기 (참고 코드: 회색 방사형 그라디언트 + 세로로 늘어난 입자, 위로 흔들리며 상승) ----------
+  // 스스스~ : 필터링한 노이즈로 만든 부드러운 바람/연기 소리
+  let lastHiss = 0, noiseBuf = null;
+  function playHiss(long) {
+    try {
+      const now = performance.now();
+      if (now - lastHiss < (long ? 150 : 170)) return;
+      lastHiss = now;
+      const ac = typeof getAudio === "function" ? getAudio() : null; if (!ac) return;
+      if (!noiseBuf) {
+        noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+        const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      const dur = long ? 0.75 : 0.4, t0 = ac.currentTime;
+      const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 0.9;
+      bp.frequency.setValueAtTime(3200, t0); bp.frequency.linearRampToValueAtTime(5200, t0 + dur);
+      const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1800;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(long ? 0.16 : 0.09, t0 + dur * 0.3);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(ac.destination);
+      src.start(t0); src.stop(t0 + dur + 0.05);
+    } catch (e) { /* 소리를 쓸 수 없으면 무시 */ }
+  }
   const puffs = [];
   function spawnSmoke(x, y, n) {
     const k = Math.max(0.7, W / 1440);
@@ -238,7 +282,7 @@
         x: x + (Math.random() - 0.5) * 30 * k, y: y + (Math.random() - 0.5) * 20 * k,
         vx: Math.cos(ang) * burst, vy: Math.sin(ang) * burst * 0.55,
         size: (22 + Math.random() * 40) * k, grow: (0.05 + Math.random() * 0.07) * k,
-        speed: (0.35 + Math.random() * 0.8) * k, alpha: 0.07 + Math.random() * 0.09,
+        speed: (0.35 + Math.random() * 0.8) * k, alpha: 0.045 + Math.random() * 0.06,
         phase: Math.random() * Math.PI * 2, t: -Math.random() * 0.15, dur: 2.4 + Math.random() * 1.6
       });
     }
@@ -258,14 +302,15 @@
       p.x += p.vx * f + Math.sin(life * 5 + p.phase) * 0.6 * f;     // 좌우로 일렁이며
       p.y += p.vy * f - p.speed * f * (0.4 + life);                 // 위로 피어오름
       p.size += p.grow * f;
+      if (ventTimer > 0) { p.x -= 2.2 * f; p.t += dt * 0.8; }
       const env = Math.min(1, life * 10) * Math.pow(1 - life, 1.1), al = p.alpha * env;
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.scale(1.1, 1.8);
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, p.size);
-      g.addColorStop(0, `rgba(214,190,158,${al})`);
-      g.addColorStop(0.5, `rgba(190,160,124,${al * 0.5})`);
-      g.addColorStop(1, "rgba(170,140,106,0)");
+      g.addColorStop(0, `rgba(206,196,184,${al})`);
+      g.addColorStop(0.5, `rgba(186,176,164,${al * 0.5})`);
+      g.addColorStop(1, "rgba(165,155,145,0)");
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(0, 0, p.size, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
@@ -277,8 +322,7 @@
   const local = (e) => { const r = card.getBoundingClientRect(); return [(e.clientX - r.left) * (W / r.width), (e.clientY - r.top) * (H / r.height)]; };
   card.addEventListener("pointerdown", (e) => {
     const [x, y] = local(e);
-    if (hitBee(x, y) && typeof playTokTok === "function") playTokTok();   // 제품·옵션의 3D 오브제와 같은 소리
-    spawnSmoke(x, y);
+    spawnSmoke(x, y); playHiss(true);
     level = Math.min(100, level + 9);
     lastClick = performance.now();
   });
@@ -291,7 +335,7 @@
       const [x, y] = local(e);
       if (!lastDrag) lastDrag = [x, y];
       if (Math.hypot(x - lastDrag[0], y - lastDrag[1]) > Math.max(28, W * 0.022)) {
-        spawnSmoke(x, y, 9);
+        spawnSmoke(x, y, 9); playHiss(false);
         level = Math.min(100, level + 2.5);
         lastClick = performance.now();
         lastDrag = [x, y];
@@ -307,7 +351,7 @@
   if (vent) {
     vent.addEventListener("pointerdown", (e) => e.stopPropagation());
     vent.addEventListener("pointermove", (e) => e.stopPropagation());
-    vent.addEventListener("click", () => { level = 0; lastClick = 0; });
+    vent.addEventListener("click", () => { ventTimer = 2.6; lastClick = 0; });
   }
   // ---------- 루프 ----------
   let prev = performance.now(), visible = true;
@@ -316,15 +360,27 @@
     requestAnimationFrame(frame);
     if (!visible) { prev = now; return; }
     const dt = Math.min(0.1, (now - prev) / 1000); prev = now;
-    if (now - lastClick > 700) level = Math.max(0, level - 9 * dt);      // 천천히 내려감(환기)
+    if (now - lastClick > 700) level = Math.max(0, level - 6.5 * dt);      // 천천히 내려감(환기)
+    if (ventTimer > 0) { ventTimer -= dt; level = Math.max(0, level - 42 * dt); }   // 창문이 열려 공기가 빠져나감
+    ventOpen += ((ventTimer > 0 ? 1 : 0) - ventOpen) * Math.min(1, dt * 3.2);
     shown += (level - shown) * Math.min(1, dt * 5);
     yawOff += (yawTarget - yawOff) * Math.min(1, dt * 10);
     const col = smoothColor(shown);
     const glowAmt = Math.min(1, 0.15 + shown / 60);
     sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     sctx.fillStyle = "#faf8f1"; sctx.fillRect(0, 0, W, H);
-    sctx.globalAlpha = 0.5; drawRoom(sctx, W, H, yawOff / MAXYAW); sctx.globalAlpha = 1;
+    sctx.globalAlpha = 0.88; drawRoom(sctx, W, H, yawOff / MAXYAW); sctx.globalAlpha = 1;
     // 쌓인 연기 안개: 게이지가 높을수록 장면이 뿌옇고 따뜻하게
+    if (ventOpen > 0.04) {                                   // 바람 줄기: 창문에서 방 안쪽으로
+      const tm = now / 1000, wx0 = W * 0.34, wy0 = H * 0.3;
+      sctx.lineCap = "round";
+      for (let i = 0; i < 9; i++) {
+        const ph = (tm * 0.55 + i * 0.37) % 1, yy = wy0 + (i - 4) * H * 0.045 + Math.sin(tm * 2 + i) * 6;
+        const x0 = wx0 + ph * W * 0.5, len = W * 0.12;
+        sctx.strokeStyle = `rgba(255,255,255,${0.75 * ventOpen * Math.sin(ph * Math.PI)})`; sctx.lineWidth = 3;
+        sctx.beginPath(); sctx.moveTo(x0, yy); sctx.bezierCurveTo(x0 + len * 0.3, yy - 10, x0 + len * 0.6, yy + 10, x0 + len, yy); sctx.stroke();
+      }
+    }
     drawBee(sctx, col, glowAmt, Math.min(1, shown / 10) * 0.9);
     const haze = Math.min(0.55, shown / 100 * 0.6);
     if (haze > 0.01) { sctx.fillStyle = `rgba(245,245,240,${haze * 0.55})`; sctx.fillRect(0, 0, W, H); }

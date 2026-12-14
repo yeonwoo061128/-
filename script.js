@@ -547,8 +547,9 @@ document.querySelectorAll(".obj3d").forEach((box) => {
 // =========================================================
 (function () {
   const canvas = document.getElementById("oldDetector");
-  if (!canvas || !window.GAS_OBJ_TEXT) return;
+  if (!canvas || !window.GAS_OBJ_TEXT || !canvas.getContext) return;
   const ctx = canvas.getContext("2d");
+  if (!ctx) return;
   const MAT = { rubber: [150, 152, 146], black: [58, 58, 56], dark: [86, 86, 84], button: [172, 172, 168], grill: [48, 48, 46], lcd: [176, 186, 170] };
   const V = [], tris = []; let mat = "rubber";
   window.GAS_OBJ_TEXT.split("\n").forEach((line) => {
@@ -585,6 +586,9 @@ document.querySelectorAll(".obj3d").forEach((box) => {
   function render(now) {
     requestAnimationFrame(render);
     if (!W || !visible) return;
+    try { draw(now); } catch (err) { /* 그리기 오류가 나도 페이지가 멈추지 않게 */ }
+  }
+  function draw(now) {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const ph = (((now - t0) / 7500) % 1), p = (1 - Math.cos(ph * Math.PI * 2)) / 2;   // 0→1→0 (ease-in-out)
     const yaw = (-22 + 36 * p) * Math.PI / 180, pitch = (3 - 6 * p) * Math.PI / 180;
@@ -604,6 +608,8 @@ document.querySelectorAll(".obj3d").forEach((box) => {
     sg.addColorStop(0, `rgba(38,38,34,${0.22 * (1 - 0.4 * p)})`); sg.addColorStop(1, "rgba(38,38,34,0)");
     ctx.save(); ctx.translate(0, Hh * 0.95); ctx.scale(1, 0.12); ctx.translate(0, -Hh * 0.95);
     ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(W / 2, Hh * 0.95, W * 0.3 * sc, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    // 전체를 왼쪽으로 5° 기울임
+    ctx.save(); ctx.translate(W / 2, Hh * 0.5); ctx.rotate(-5 * Math.PI / 180); ctx.translate(-W / 2, -Hh * 0.5);
     const list = [];
     tris.forEach((tr) => {
       const [a, b, c] = tr.i.map((i) => P[i]);
@@ -618,8 +624,9 @@ document.querySelectorAll(".obj3d").forEach((box) => {
       const s = o.tr.m === "lcd" ? 0.95 : 0.62 + 0.38 * Math.min(1, o.l), c = o.tr.c.map((v) => v * s | 0);
       ctx.beginPath(); ctx.moveTo(o.a[0], o.a[1]); ctx.lineTo(o.b[0], o.b[1]); ctx.lineTo(o.c[0], o.c[1]); ctx.closePath();
       ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; ctx.fill();
-      ctx.strokeStyle = ctx.fillStyle; ctx.stroke();
+      ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = (o.tr.m === "lcd" || o.tr.m === "button") ? 1.6 : 0.6; ctx.stroke();   // 삼각형 이음새가 비쳐 보이지 않게
     });
+    ctx.restore();
   }
   requestAnimationFrame(render);
 })();

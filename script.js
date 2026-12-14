@@ -540,3 +540,86 @@ document.querySelectorAll(".obj3d").forEach((box) => {
     }
   });
 })();
+
+
+// =========================================================
+// 디자인 철학 1단계: 타사 가스감지기 3D 모델 (OBJ를 캔버스로 직접 렌더링, 살랑살랑 + 마우스/드래그 회전)
+// =========================================================
+(function () {
+  const canvas = document.getElementById("oldDetector");
+  if (!canvas || !window.GAS_OBJ_TEXT) return;
+  const ctx = canvas.getContext("2d");
+  const MAT = { rubber: [150, 152, 146], black: [58, 58, 56], dark: [86, 86, 84], button: [172, 172, 168], grill: [48, 48, 46], lcd: [176, 186, 170] };
+  const BIAS = { rubber: -2, dark: 0, black: 1.5, grill: 6, button: 8, lcd: 9 };   // 맞닿은 면끼리 겹쳐 보이지 않게 그리는 순서 보정
+  const V = [], tris = []; let mat = "rubber";
+  window.GAS_OBJ_TEXT.split("\n").forEach((line) => {
+    const p = line.trim().split(/\s+/);
+    if (p[0] === "v") V.push([+p[1], +p[2], +p[3]]);
+    else if (p[0] === "usemtl") mat = p[1];
+    else if (p[0] === "f") {
+      const ix = p.slice(1).map((s) => parseInt(s, 10) - 1);
+      for (let k = 1; k < ix.length - 1; k++) tris.push({ i: [ix[0], ix[k], ix[k + 1]], c: MAT[mat] || MAT.rubber, bias: BIAS[mat] || 0 });
+    }
+  });
+  tris.forEach((t) => {
+    const [a, b, c] = t.i.map((i) => V[i]);
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+    const l = Math.hypot(n[0], n[1], n[2]) || 1; t.n = n.map((v) => v / l);
+  });
+  const C = [0, 1, 2].map((k) => (Math.min(...V.map((v) => v[k])) + Math.max(...V.map((v) => v[k]))) / 2);
+  const H = Math.max(...V.map((v) => v[1])) - Math.min(...V.map((v) => v[1]));
+
+  let W = 0, Hh = 0, dpr = 1, yaw = 0, pitch = -0.06, mx = 0, drag = null, t0 = performance.now(), userYaw = 0, visible = true;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.clientWidth; Hh = canvas.clientHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(Hh * dpr);
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas); else window.addEventListener("resize", resize);
+  resize();
+  if ("IntersectionObserver" in window) new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(canvas);
+
+  function render(now) {
+    requestAnimationFrame(render);
+    if (!W || !visible) return;
+    const t = (now - t0) / 1000;
+    yaw = userYaw + Math.sin(t * 0.7) * 0.5 + mx * 0.4;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const D = 420, S = (Hh * 0.9) / H;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, Hh);
+    const P = V.map((v) => {
+      const x = v[0] - C[0], y = v[1] - C[1], z = v[2] - C[2];
+      const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+      const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, k = D / (D - z2);
+      return [W / 2 + x1 * k * S, Hh / 2 - y2 * k * S, z2];
+    });
+    // 바닥 그림자
+    ctx.fillStyle = "rgba(38,38,34,0.12)";
+    ctx.beginPath(); ctx.ellipse(W / 2, Hh * 0.97, W * 0.2, Hh * 0.018, 0, 0, Math.PI * 2); ctx.fill();
+    const list = tris.map((tr) => {
+      const [a, b, c] = tr.i.map((i) => P[i]);
+      const nx = tr.n[0] * cy + tr.n[2] * sy, nz = -tr.n[0] * sy + tr.n[2] * cy;
+      const ny = tr.n[1] * cp - nz * sp, nz2 = tr.n[1] * sp + nz * cp;
+      return { tr, a, b, c, z: (a[2] + b[2] + c[2]) / 3 + tr.bias * (cy >= 0 ? 1 : -1), l: Math.abs(nx * -0.35 + ny * 0.5 + nz2 * 0.8) };
+    }).sort((p, q) => p.z - q.z);
+    ctx.lineJoin = "round"; ctx.lineWidth = 0.5;
+    list.forEach((o) => {
+      const s = 0.62 + 0.38 * Math.min(1, o.l), c = o.tr.c.map((v) => v * s | 0);
+      ctx.beginPath(); ctx.moveTo(o.a[0], o.a[1]); ctx.lineTo(o.b[0], o.b[1]); ctx.lineTo(o.c[0], o.c[1]); ctx.closePath();
+      ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; ctx.fill();
+      ctx.strokeStyle = ctx.fillStyle; ctx.stroke();
+    });
+  }
+  requestAnimationFrame(render);
+
+  canvas.addEventListener("pointermove", (e) => {
+    const r = canvas.getBoundingClientRect(); mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    if (drag) { userYaw += (e.clientX - drag.x) * 0.012; drag.x = e.clientX; }
+  });
+  canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX }; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} canvas.style.cursor = "grabbing"; });
+  const up = () => { drag = null; canvas.style.cursor = "grab"; };
+  canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
+  canvas.addEventListener("pointerleave", () => { mx = 0; });
+})();

@@ -1,0 +1,49 @@
+newmtl rubber
+Ka 0 0 0
+Kd 0.8 0.8 0.8
+Ks 0 0 0
+Ns 1
+illum 1
+d 1
+
+newmtl black
+Ka 0 0 0
+Kd 0.07 0.07 0.07
+Ks 0 0 0
+Ns 1
+illum 1
+d 1
+
+newmtl dark
+Ka 0 0 0
+Kd 0.16 0.16 0.16
+Ks 0 0 0
+Ns 1
+illum 1
+d 1
+
+newmtl button
+Ka 0 0 0
+Kd 0.7 0.7 0.7
+Ks 0 0 0
+Ns 1
+illum 1
+d 1
+
+newmtl grill
+Ka 0 0 0
+Kd 0.1 0.1 0.1
+Ks 0 0 0
+Ns 1
+illum 1
+d 1
+
+newmtl lcd
+Ka 0 0 0
+Kd 0.84 0.84 0.84
+Ks 0 0 0
+Ns 1
+illum 1
+d 1
+map_Kd gas_detector_lcd.png
+

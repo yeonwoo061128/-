@@ -107,10 +107,9 @@
             <!-- 1단계: 타사 기존 감지기 (스크롤해도 계속 남아 있음) -->
             <div class="phil-stage" id="philStage1">
               <div class="phil-visual phil-visual--pair phil-in" data-at="0.14">
-                <div class="pair3d"><div class="pair3d-inner">
-                  <div class="obj3d obj3d--old is-left" data-src="assets/기존감지기.png" data-depth="2.2" data-layers="14"></div>
-                  <div class="obj3d obj3d--old is-right" data-src="assets/기존감지기2.png" data-depth="2.2" data-layers="14"></div>
-                </div></div>
+                <div class="pair3d old-detector-wrap">
+                  <canvas id="oldDetector" class="old-detector" aria-label="타사 가스감지기 3D 모델"></canvas>
+                </div>
               </div>
               <div class="phil-text">
                 <span class="compare-label phil-in" data-at="0.2">타사 기존 감지기</span>
@@ -644,6 +643,7 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/examples/js/controls/OrbitControls.js"></script>
   <!-- 허니비 모델 내장 데이터 (file:// 로 열어도 3D가 보이도록) -->
   <script src="assets/honeybee-model.js"></script>
+  <script src="assets/gas-detector-model.js"></script>
   <script src="cart.js"></script>
   <script src="script.js"></script>
   <script src="demo.js"></script>

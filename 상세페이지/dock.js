@@ -82,8 +82,8 @@
     stage.classList.toggle("is-hot", hot);
   }
   function markSelected() {}   // 클릭 선택은 사용하지 않음
-  function rest() { setStage(selectedKey(), false); markSelected(); }
-  render(selectedKey()); layout(selectedKey()); shownKey = selectedKey(); markSelected();
+  function rest() { setStage(selectedKey(), true); markSelected(); }
+  render(selectedKey()); layout(selectedKey()); shownKey = selectedKey(); markSelected(); stage.classList.add("is-hot");
 
   if (window.ResizeObserver) new ResizeObserver(() => paint()).observe(cell); else window.addEventListener("resize", paint);
 

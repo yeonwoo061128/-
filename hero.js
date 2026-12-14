@@ -33,7 +33,7 @@
     else if (p[0] === "v") V.push([+p[1], +p[2], +p[3]]);
     else if (p[0] === "f" && cur) parts[cur].push(p.slice(1, 4).map((x) => parseInt(x, 10) - 1));
   });
-  const SPECIAL = { Eye: "#55554d", Eye_Inner: "#8d8d84", Body_Speaker: "#3d3d38", Body_Peg_L: "#3d3d38", Body_Peg_R: "#3d3d38", Body_Hanger: "#3d3d38", Body_Plate: "#c9c8c2", Body_Module: "#b9c4c6" };
+  const SPECIAL = { Body_Speaker: "#3d3d38", Body_Peg_L: "#3d3d38", Body_Peg_R: "#3d3d38", Body_Hanger: "#3d3d38", Body_Plate: "#c9c8c2", Body_Module: "#b9c4c6" };
   const GLOW = { Abdomen_Base: 1, Abdomen_Tail: 1 };       // 조명이 켜지는 부분
   const tris = [];
   let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
@@ -48,7 +48,7 @@
       const ln = Math.hypot(n[0], n[1], n[2]); if (ln < 1e-12) return;
       n = n.map((v) => v / ln);
       P.forEach((q) => { for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], q[k]); mx[k] = Math.max(mx[k], q[k]); } });
-      tris.push({ P, n, base, glow });
+      tris.push({ P, n, base, glow, dark: !!SPECIAL[name] && name.indexOf("Body_") === 0 && name !== "Body_Plate" && name !== "Body_Module" });
     });
   });
   const C = [0, 1, 2].map((k) => (mn[k] + mx[k]) / 2);
@@ -127,7 +127,7 @@
   }
 
   // ---------- 벌 렌더 ----------
-  function drawBee(ctx, glowCol, glowAmt) {
+  function drawBee(ctx, glowCol, glowAmt, tintAmt) {
     const yaw = FRONT + yawOff;
     const cy_ = Math.cos(yaw), sy_ = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     const D = 7, S = Math.min(W * 0.62, H) * 0.5 / (RADIUS * 0.8) * 0.92;
@@ -158,7 +158,7 @@
       const t = o.t;
       const sh = 0.82 + 0.18 * Math.abs(o.n2[0] * -0.4 + o.n2[1] * 0.6 + o.n2[2] * 0.7) / 0.95;
       let col = t.base.map((v) => v * Math.min(1, sh));
-      if (t.glow) col = mix(col, glowCol, 0.55 * glowAmt);
+      col = mix(col, glowCol, t.dark ? tintAmt * 0.7 : tintAmt);
       ctx.beginPath();
       ctx.moveTo(o.pts[0][0], o.pts[0][1]); ctx.lineTo(o.pts[1][0], o.pts[1][1]); ctx.lineTo(o.pts[2][0], o.pts[2][1]); ctx.closePath();
       ctx.fillStyle = css(col); ctx.fill();
@@ -211,56 +211,56 @@
     ctx.fillText("유해공기 게이지", cx, h * 0.1);
   }
 
-  // ---------- 연기 (pixel-ripple 변형) ----------
-  const ripples = [];
+  // ---------- 연기 (몽글몽글 피어오르는 구름) ----------
+  const puffs = [];
   const rnd = (seed) => { const x = Math.sin(seed * 127.1) * 43758.5453; return x - Math.floor(x); };
+  function spawnSmoke(x, y) {
+    const seed = Math.random() * 1000, base = Math.max(26, W * 0.034);
+    for (let j = 0; j < 22; j++) {
+      const ang = rnd(j + seed) * Math.PI * 2, spread = base * (0.6 + rnd(j + seed + 50) * 2.2);
+      puffs.push({
+        x, y, tx: Math.cos(ang) * spread, ty: Math.sin(ang) * spread * 0.7,
+        r0: base * (0.5 + rnd(j + seed + 100) * 0.5), r1: base * (1.3 + rnd(j + seed + 200) * 1.3),
+        rise: base * (1.6 + rnd(j + seed + 300) * 2.4), drift: (rnd(j + seed + 400) - 0.5) * base * 1.6,
+        start: performance.now() + rnd(j + seed + 500) * 220, dur: 1500 + rnd(j + seed + 600) * 700, a: 0.5 + rnd(j + seed + 700) * 0.35
+      });
+    }
+  }
   function drawSmoke(now) {
     const ctx = mctx;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    for (let i = ripples.length - 1; i >= 0; i--) {
-      const r = ripples[i], p = (now - r.start) / r.duration;
-      if (p >= 1) { ripples.splice(i, 1); continue; }
-      const radius = r.maxR * (1 - Math.pow(1 - p, 2)), fade = Math.pow(1 - p, 1.3);
-      for (let j = 0; j < 90; j++) {
-        const ang = j / 90 * Math.PI * 2, n = rnd(j + r.seed);
-        const d = radius * (0.75 + n * 0.5), s = 3 + n * 9, a = fade * (0.4 + n * 0.6);
-        px(ctx, r.x + Math.cos(ang) * d, r.y + Math.sin(ang) * d - p * 30, s, a);
-      }
-      for (let j = 0; j < 35; j++) {
-        const ang = rnd(j + r.seed + 50) * Math.PI * 2, d = radius * rnd(j + r.seed + 100), s = 3 + rnd(j + r.seed + 200) * 8;
-        px(ctx, r.x + Math.cos(ang) * d, r.y + Math.sin(ang) * d - p * 30, s, fade * 0.7);
-      }
+    for (let i = puffs.length - 1; i >= 0; i--) {
+      const p = puffs[i], t = (now - p.start) / p.dur;
+      if (t >= 1) { puffs.splice(i, 1); continue; }
+      if (t < 0) continue;
+      const e = 1 - Math.pow(1 - Math.min(1, t * 1.4), 2);             // 처음엔 빠르게 퍼지고
+      const x = p.x + p.tx * e + p.drift * t, y = p.y + p.ty * e - p.rise * t * (0.4 + 0.6 * t);   // 점점 위로 피어오름
+      const r = p.r0 + (p.r1 - p.r0) * Math.sqrt(t);
+      const a = p.a * Math.min(1, t * 6) * Math.pow(1 - t, 1.2);
+      const g = ctx.createRadialGradient(x - r * 0.2, y - r * 0.25, r * 0.1, x, y, r);
+      g.addColorStop(0, `rgba(255,255,255,${a})`);
+      g.addColorStop(0.6, `rgba(247,249,248,${a * 0.85})`);
+      g.addColorStop(0.9, `rgba(214,224,224,${a * 0.5})`);
+      g.addColorStop(1, "rgba(214,224,224,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
     }
   }
-  function px(ctx, x, y, s, a) {
-    x = Math.round(x / s) * s; y = Math.round(y / s) * s;
-    ctx.fillStyle = `rgba(110,125,125,${a * 0.22})`; ctx.fillRect(x + 1.5, y + 1.5, s, s);   // 옅은 그림자(밝은 배경에서도 보이게)
-    ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fillRect(x, y, s, s);
-  }
 
-  // ---------- 입력 ----------
-  let drag = null;
+  // ---------- 입력: 클릭 = 연기, 마우스 좌우 이동 = 회전 ----------
+  let lastClick = 0;
   const local = (e) => { const r = card.getBoundingClientRect(); return [(e.clientX - r.left) * (W / r.width), (e.clientY - r.top) * (H / r.height)]; };
   card.addEventListener("pointerdown", (e) => {
     const [x, y] = local(e);
-    ripples.push({ x, y, start: performance.now(), duration: 1300, seed: Math.random() * 1000, maxR: Math.max(150, W * 0.18) });
+    spawnSmoke(x, y);
     level = Math.min(100, level + 9);
     lastClick = performance.now();
-    drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
-    try { card.setPointerCapture(e.pointerId); } catch (_) {}
   });
   card.addEventListener("pointermove", (e) => {
-    if (!drag) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    drag.x = e.clientX; drag.y = e.clientY;
-    yawTarget = clampYaw(yawTarget + dx * 0.009);
-    pitch = Math.max(-0.35, Math.min(0.2, pitch + dy * 0.003));
+    const r = card.getBoundingClientRect();
+    const k = (e.clientX - r.left) / r.width * 2 - 1;      // -1(왼쪽 끝) ~ 1(오른쪽 끝)
+    yawTarget = clampYaw(k * MAXYAW);
   });
-  const up = (e) => { drag = null; try { card.releasePointerCapture(e.pointerId); } catch (_) {} };
-  card.addEventListener("pointerup", up);
-  card.addEventListener("pointercancel", up);
-  let lastClick = 0;
 
   // ---------- 루프 ----------
   let prev = performance.now(), visible = true;
@@ -269,7 +269,7 @@
     requestAnimationFrame(frame);
     if (!visible) { prev = now; return; }
     const dt = Math.min(0.1, (now - prev) / 1000); prev = now;
-    if (now - lastClick > 1500) level = Math.max(0, level - 2.2 * dt);      // 천천히 내려감(환기)
+    if (now - lastClick > 700) level = Math.max(0, level - 9 * dt);      // 천천히 내려감(환기)
     shown += (level - shown) * Math.min(1, dt * 5);
     yawOff += (yawTarget - yawOff) * Math.min(1, dt * 10);
     const col = smoothColor(shown);
@@ -277,7 +277,7 @@
     sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawRoom(sctx, W, H, yawOff / MAXYAW);
     // 쌓인 연기 안개: 게이지가 높을수록 장면이 뿌옇고 따뜻하게
-    drawBee(sctx, col, glowAmt);
+    drawBee(sctx, col, glowAmt, Math.min(1, shown / 10) * 0.9);
     const haze = Math.min(0.55, shown / 100 * 0.6);
     if (haze > 0.01) { sctx.fillStyle = `rgba(245,245,240,${haze * 0.55})`; sctx.fillRect(0, 0, W, H); }
     if (shown >= T2) { sctx.fillStyle = `rgba(245,42,31,${Math.min(0.12, (shown - T2) / 25 * 0.12)})`; sctx.fillRect(0, 0, W, H); }
